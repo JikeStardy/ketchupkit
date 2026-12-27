@@ -1,0 +1,24 @@
+#sz #sz-info .inspect-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+#sz #sz-info .dep > :is(.mono, .status, svg) { flex-shrink: 0 }
+#sz #sz-info .dep[aria-current="true"] { background: var(--soft) }
+#sz #sz-info .trow + .dep { margin-top: -4px }
+#sz #sz-info .dep + .trow { border-top: 1px solid var(--line) }
+#sz #sz-info .assessment {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--soft);
+  font-size: 13px;
+  line-height: 1.6;
+}
+#sz #sz-info .assessment dt { color: var(--muted) }
+#sz #sz-info .assessment dd { margin: 0; overflow-wrap: anywhere }
+#sz #sz-info .assessment + .trow { margin-top: 10px }

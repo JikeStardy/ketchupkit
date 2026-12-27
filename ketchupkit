@@ -1,0 +1,157 @@
+#!/usr/bin/env python3
+"""Install the paired Codex skills from this checkout or package. No network."""
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import sys
+import tempfile
+
+ROOT = Path(__file__).resolve().parent
+SOURCE = ROOT / "skills"
+PAIR = ("swarm", "zerg")
+VERSION = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))["version"]
+IGNORE = shutil.ignore_patterns(".DS_Store", "__pycache__", "*.pyc", "*.pyo")
+
+
+def digest(folder):
+    if folder.is_symlink() or not folder.is_dir():
+        raise ValueError(f"Not a regular directory: {folder}")
+    result = hashlib.sha256()
+    for path in sorted(folder.rglob("*")):
+        relative = path.relative_to(folder)
+        if path.is_symlink():
+            raise ValueError(f"Refusing symbolic link: {path}")
+        if IGNORE(None, relative.parts) or path.is_dir():
+            continue
+        if not path.is_file():
+            raise ValueError(f"Unexpected file type: {path}")
+        result.update(os.fsencode(relative) + b"\0")
+        result.update(hashlib.sha256(path.read_bytes()).digest())
+    return result.hexdigest()
+
+
+def current(folder):
+    return digest(folder) if os.path.lexists(folder) else None
+
+
+def inspect(target, receipt, action, *, quiet=False):
+    for path in (SOURCE, target, receipt.parent, receipt):
+        if path.is_symlink():
+            raise ValueError(f"Refusing symbolic link: {path}")
+    if target.resolve() == SOURCE.resolve() or SOURCE in target.resolve().parents:
+        raise ValueError("Choose a Codex home outside the source skills")
+    for name in PAIR:
+        dest = (target / name).resolve()
+        if dest in SOURCE.parents:
+            raise ValueError("Destination contains this checkout")
+        if not (SOURCE / name / "SKILL.md").is_file():
+            raise ValueError(f"Incomplete package: missing {name}/SKILL.md")
+    for item in ("references/coordination.md", "references/dashboard.md",
+                 "scripts/dashboard.py", "assets/shell.html"):
+        if not (SOURCE / "swarm" / item).is_file():
+            raise ValueError(f"Incomplete package: missing {item}")
+    old = json.loads(receipt.read_text()) if receipt.exists() else None
+    if old is not None and (not isinstance(old, dict) or
+                            not isinstance(old.get("skills"), dict)):
+        raise ValueError("Invalid KetchupKit receipt")
+    want = {name: digest(SOURCE / name) for name in PAIR}
+    have = {name: current(target / name) for name in PAIR}
+    managed = old["skills"] if old else {}
+    blocked = []
+    if not quiet:
+        print(f"KetchupKit {VERSION}  →  {target}")
+    for name in PAIR:
+        if have[name] is None:
+            label = "missing"
+        elif have[name] == want[name]:
+            label = "current" if managed.get(name) == have[name] else "identical, unmanaged"
+        elif have[name] == managed.get(name):
+            label = "update available"
+        else:
+            label = "conflict: unmanaged or locally modified"
+            blocked.append(name)
+        if not quiet:
+            print(f"  {name:8} {label}")
+    if action == "status":
+        return None
+    if blocked:
+        raise ValueError("No changes. Back up and reconcile first: " + ", ".join(blocked))
+    if action == "update" and not old:
+        raise ValueError("No installation receipt. Run install first.")
+    if action == "install" and old and any(have[n] and have[n] != want[n] for n in PAIR):
+        raise ValueError("Already managed. Run update instead.")
+    new = {"version": VERSION, "skills": want}
+    if old == new and have == want:
+        print("Already up to date.")
+        return None
+    return have, new
+
+
+def apply(target, receipt, have, new):
+    changed = [n for n in PAIR if have[n] != new["skills"][n]]
+    target.mkdir(exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix="transaction-", dir=receipt.parent))
+    moved, placed = [], []
+    try:
+        for name in changed:
+            shutil.copytree(SOURCE / name, stage / name, ignore=IGNORE, symlinks=True)
+            if digest(stage / name) != new["skills"][name]:
+                raise ValueError("Source changed while copying")
+        (stage / "state.json").write_text(json.dumps(new, indent=2) + "\n")
+        for name in PAIR:
+            if current(target / name) != have[name]:
+                raise ValueError(f"{name} changed during installation")
+        for name in changed:
+            if have[name] is not None:
+                (target / name).rename(stage / ("previous-" + name))
+                moved.append(name)
+            (stage / name).rename(target / name)
+            placed.append(name)
+        if any(digest(target / n) != new["skills"][n] for n in PAIR):
+            raise ValueError("Installed files changed during verification")
+        (stage / "state.json").replace(receipt)
+    except BaseException:
+        for name in reversed(placed):
+            (target / name).rename(stage / name)
+        for name in reversed(moved):
+            (stage / ("previous-" + name)).rename(target / name)
+        raise
+    if moved:
+        print(f"Previous files retained in {stage}")
+    else:
+        stage.rmdir()
+    print("Verified swarm + zerg.")
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("action", choices=("status", "install", "update"))
+    cli.add_argument("--home", type=Path, default=Path(os.getenv("CODEX_HOME") or Path.home()/".codex"))
+    cli.add_argument("--dry-run", action="store_true", help="Inspect without writing")
+    cli.add_argument("--version", action="version", version=VERSION)
+    args = cli.parse_args()
+    home = args.home.expanduser().resolve()
+    target = home / "skills"
+    receipt = home / "ketchupkit" / "state.json"
+    if not inspect(target, receipt, args.action) or args.dry_run:
+        return
+    receipt.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(receipt.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        plan = inspect(target, receipt, args.action, quiet=True)
+        if plan:
+            apply(target, receipt, *plan)
+    finally:
+        os.close(fd)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        sys.exit(f"KetchupKit: {exc}")

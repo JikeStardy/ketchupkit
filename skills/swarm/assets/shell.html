@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<title>Swarm / Zerg · 子代理看板</title>
+<!--STYLES-->
+</head>
+<body>
+<div id="sz" aria-label="Swarm 与 Zerg 协作看板" lang="zh-CN">
+  <header class="top">
+    <div class="family">
+      <svg class="brand" width="31" height="31" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 1 27 7.3 16 13.7 5 7.3Z" fill="var(--run)"/>
+        <path d="M3 11 14.4 17.5 14.4 30.3 3 23.8Z" fill="var(--ok)"/>
+        <path d="M29 11 17.6 17.5 17.6 30.3 29 23.8Z" fill="var(--rev)"/>
+      </svg>
+
+      <b id="sz-mode">Swarm</b>
+    </div>
+    <div class="scene-line">
+      <span id="sz-title"></span>
+      <span class="source" id="sz-source"></span>
+    </div>
+    <nav id="sz-views" aria-label="选择视图"></nav>
+    <button type="button" id="sz-theme" class="icon-btn" data-act="theme" aria-label="切换主题"></button>
+  </header>
+  <div id="sz-retention" hidden>
+    <span id="sz-until"></span>
+    <span>剩余 <strong class="mono" id="sz-countdown" role="timer"></strong></span>
+  </div>
+  <section class="pulse">
+    <div id="sz-call"></div><div id="sz-stats"></div>
+  </section>
+
+  <div id="sz-alert" aria-live="polite" hidden></div>
+  <div class="stage">
+    <div class="workspace">
+      <div id="sz-map" aria-label="关系画布"></div>
+      <div id="sz-legend"></div>
+    </div>
+    <aside id="sz-info" aria-label="查看详情">
+      <div id="sz-overview">
+        <div class="vital">
+          <span><strong id="sz-runs">0</strong><small>代理回合</small></span>
+          <span><strong id="sz-tools">0</strong><small>工具调用</small></span>
+          <button type="button" id="sz-peak" disabled><strong id="sz-high">0</strong><small>并发峰值 <span id="sz-peak-icon" aria-hidden="true"></span></small></button>
+        </div>
+        <div class="flow recent">
+          <div class="sided"><h3 id="sz-tasktitle">任务进展</h3>
+            <button id="sz-toggle" type="button" data-act="results" aria-controls="sz-results sz-tasks" hidden></button>
+            <small id="sz-tools-title">工具次数</small></div>
+          <small id="sz-empty">暂无任务</small>
+          <div id="sz-results" role="region" aria-label="任务结果摘要" hidden></div>
+          <div id="sz-tasks" role="region" aria-labelledby="sz-tasktitle"></div>
+          <div class="sided" id="sz-queue-nav" hidden>
+            <small id="sz-position"></small>
+            <button id="sz-tail" type="button" data-act="tail" aria-controls="sz-tasks"></button>
+          </div>
+        </div>
+      </div>
+      <div id="sz-detail" hidden>
+        <button class="all" id="sz-back" type="button" data-act="clear">← 返回总览</button>
+        <div id="sz-details" role="region" aria-label="详情"></div>
+      </div>
+    </aside>
+  </div>
+  <footer id="sz-foot">
+    <div class="story"><div id="sz-news"></div><div id="sz-jump"></div></div>
+    <div class="transport">
+      <div class="media">
+        <button type="button" data-act="prev" aria-label="上一个事件"></button>
+        <button type="button" data-act="play" aria-label="按事件播放"></button>
+        <button type="button" data-act="next" aria-label="下一个事件"></button>
+      </div>
+      <span id="sz-current"></span>
+      <label class="rail" aria-label="回放位置"><span id="sz-ticks"></span><input id="sz-seek" type="range" aria-label="回放时间" min="0" step="1" value="0"></label>
+      <span id="sz-end"></span>
+      <button id="sz-speed" data-act="speed" type="button" aria-label="切换逐事件播放速度"></button>
+    </div>
+  </footer>
+  <span id="sz-announce" role="status" aria-live="polite" class="sr"></span>
+</div>
+<!--SCRIPT-->
+</body>
+</html>

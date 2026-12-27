@@ -1,0 +1,82 @@
+/* The canvas owns scrolling. Keep context and controls in view as tasks arrive. */
+#sz[data-view=decisions] #sz-map {container:decision / inline-size;overflow-anchor:none;scroll-padding-top:112px}
+#sz .review-board {
+  --columns:minmax(0,1fr) minmax(0,1.13fr) minmax(0,.98fr) 15px;
+  width:100%;flex:none;align-self:flex-start;
+}
+#sz .review-sticky {position:sticky;top:0;z-index:2;background:var(--panel)}
+#sz .review-controls {display:flex;align-items:center;gap:5px;flex-wrap:wrap;padding:14px 17px}
+#sz .review-controls button {
+  font-size:12px;min-height:29px;gap:6px;padding:5px 10px;
+  border:1px solid var(--line);border-radius:16px;color:var(--muted)
+}
+#sz .review-controls b {font-size:11.5px}
+#sz .review-controls button[aria-pressed=true] {background:var(--fg);color:var(--panel);border-color:transparent}
+#sz .review-columns,#sz .review-row {
+  width:100%;display:grid;grid-template-columns:var(--columns);gap:18px;
+  padding:9px 19px;align-items:start;text-align:left
+}
+#sz .review-columns {font-size:11.8px;font-weight:550;letter-spacing:.5px;color:var(--muted);
+  background:var(--bg);border-block:1px solid var(--line)}
+#sz .review-row {
+  padding-block:17px;border-radius:0;border-bottom:1px solid var(--line);
+  line-height:1.6;font-size:13px;overflow-wrap:anywhere
+}
+#sz .review-row[aria-pressed=true] {box-shadow:inset 3px 0 var(--run);background:var(--selected)}
+#sz .review-row:focus-visible {outline-offset:-3px}
+#sz .review-row>span {display:flex;align-items:flex-start;flex-direction:column;gap:6px}
+#sz .review-row>svg {align-self:center;color:var(--quiet)}
+#sz .review-meta {min-height:22px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+  font-size:12px;color:var(--muted)}
+#sz .review-meta .mono {letter-spacing:0}
+#sz .review-meta .status {gap:3px;font-size:11.8px}
+#sz .review-meta b {font-weight:550}
+#sz .review-topic strong {font-size:14px;line-height:1.45}
+#sz .review-direction {color:var(--muted);font-size:12.5px;line-height:1.5}
+#sz .review-choice>small {line-height:22px}
+#sz .verdict {
+  --choice:var(--muted);font-weight:600;font-size:11.8px;line-height:22px;
+  display:inline-flex;align-items:center;gap:6px;width:fit-content;white-space:nowrap;
+  color:var(--choice);background:color-mix(in srgb,var(--choice) 10%,var(--panel));padding:0 8px;border-radius:5px
+}
+#sz .verdict::before {content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+#sz .verdict[data-choice=adopted] {--choice:var(--ok)}
+#sz .verdict[data-choice=reserved] {--choice:var(--wait)}
+#sz .verdict[data-choice=merged] {--choice:var(--run)}
+#sz .verdict[data-choice=rejected]::before {background:none;border:1px solid currentColor}
+#sz #sz-results .verdict {flex:none;margin-left:auto}
+#sz #sz-results .verdict + svg {margin-left:0}
+#sz .review-caption {font-size:12px;color:var(--muted)}
+@container decision (max-width:670px) {
+  #sz .review-controls {padding:9px 10px;gap:4px}
+  #sz .review-controls button {padding:4px 8px}
+  #sz .review-columns,#sz .review-row {gap:10px;padding-inline:12px}
+  #sz .review-meta {gap:5px}
+}
+@container decision (max-width:555px) {
+  #sz .review-columns {display:none}
+  #sz .review-controls {border-bottom:1px solid var(--line)}
+  #sz .review-row {grid-template-columns:minmax(0,1fr) 15px;gap:8px;padding:12px 14px}
+  #sz .review-row>span {grid-column:1;gap:5px}
+  #sz .review-row>svg {grid-column:2;grid-row:1}
+  #sz .review-row .review-choice {gap:8px;display:flex;align-items:baseline;flex-direction:row}
+  #sz .review-row .review-choice .verdict {flex:none}
+  #sz .review-topic .status {margin-left:auto}
+  #sz .review-topic .review-meta {width:100%}
+  #sz .review-row .review-finding {border-left:2px solid var(--line);padding-left:10px}
+}
+@container console (max-width:703px) {
+  #sz[data-view=decisions] #sz-map {flex:none;height:clamp(350px,60vh,520px)}
+}
+@container console (max-width:595px) {
+  #sz .top {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px}
+  #sz .top .scene-line {order:0;border-top:none;border-left:1px solid var(--line);padding:0 0 0 8px}
+  #sz .top nav {grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:0}
+  #sz .top nav button {padding-inline:0;font-size:12px;gap:4px}
+}
+@container console (max-width:430px) {
+  #sz .top nav button svg {display:none}
+}
+@media(pointer:coarse) {
+  #sz .review-controls button {min-height:39px}
+}

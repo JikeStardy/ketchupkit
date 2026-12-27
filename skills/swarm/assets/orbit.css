@@ -1,0 +1,6 @@
+#sz .orb .cluster{max-width:100%;min-width:0}
+#sz .orb .cluster svg{flex:none}
+#sz .orb .cluster b,#sz .orbit-list .entry b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#sz .orbit-list .entry{min-width:0}
+#sz .orbit-list .entry b{width:100%}
+#sz .orb.dense .mono{font-size:11px;letter-spacing:-.4px}

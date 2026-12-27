@@ -1,0 +1,51 @@
+const ico = (() => {
+  const paths = new Map(Object.entries({
+    decisions: 'M3 5h5m-5 7h5m-5 7h5M8 5l6 7-6 7M14 12h7m-3-3 3 3-3 3',
+    dag: 'M9 3h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 8v4M5 16v-4h14v4',
+    ring: 'M12 3a9 9 0 1 0 9 9h-5a4 4 0 1 1-4-4z M16 3.9a9 9 0 0 1 4.1 4.1',
+    turns: 'M3 5h10v3H3z M11 11h10v3H11z M5 17h12v3H5z',
+    trace: 'M5 3v18 M5 7h5l3-3h7 M5 16h5l3 3h7 M9 11h8',
+    moon: 'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
+    sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+    auto: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 3v18M15 7v10M18 9v6',
+    play: 'M6 4l14 8-14 8z',
+    pause: 'M5 4h4v16H5z M15 4h4v16h-4z',
+    prev: 'M4 5v14 M19 5L8 12l11 7z',
+    next: 'M20 5v14 M5 5l11 7-11 7z',
+    chev: 'M9 5l7 7-7 7',
+    down: 'M5 9l7 7 7-7',
+    back: 'M20 12H4l7-7M4 12l7 7',
+    arrow: 'M4 12h16l-7-7m7 7-7 7',
+    watch: 'M3 5h18v13H3z M8 21h8M12 18v3 M6 12h3l2-4 3 7 2-3h2',
+    clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l4 2',
+    ok: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M7.5 12l3 3 6-6',
+    run: 'M13 2L4 14h7l-1 8 10-13h-8z',
+    rev: 'M16 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0 M14 15l7 6 M7 10l2 2 3-4',
+    ready: 'M4 4l9 8-9 8z M14 5l7 7-7 7',
+    wait: 'M5 3h14M5 21h14 M7 3v3q0 3 5 6-5 3-5 6v3 M17 3v3q0 3-5 6 5 3 5 6v3',
+    cancel: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M6 6l12 12',
+    fail: 'M8 3h8l5 5v8l-5 5H8l-5-5V8z M9 9l6 6m0-6-6 6',
+    idle: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M10 9v6m4-6v6',
+    none: 'M4 12h16',
+    agent: 'M4 7h16v13H4z M12 7V3m-2 0h4 M8 12v1m8-1v1 M10 16h4 M2 11v5m20-5v5',
+    bug: 'M6 8h12v7a6 6 0 0 1-12 0z M9 8V6a3 3 0 0 1 6 0v2 M6 10L3 7m3 7H2m5 4-4 3 M18 10l3-3m-3 7h4m-5 4 4 3 M12 13v7',
+    locate: 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 2v5m0 10v5M2 12h5m10 0h5',
+    db: 'M4 6a8 3 0 1 1 16 0 8 3 0 1 1-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0',
+    lab: 'M8 3h8 M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3 M8 14h8',
+    code: 'M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18',
+    compare: 'M3 8h18l-5-5M21 16H3l5 5',
+    shield: 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6',
+    merge: 'M5 20v-3q0-4 7-6t7-6 M19 20v-3q0-2-3-4 M19 5V3m-5 5 5-5 3 6',
+    close: 'M5 5l14 14M5 19L19 5',
+    warning: 'M12 3L2 21h20z M12 9v5m0 3v.3',
+    repeat: 'M3 12V8q0-2 2-2h15l-4-4m4 4-4 4 M21 12v4q0 2-2 2H4l4 4m-4-4 4-4',
+    history: 'M3 5v5h5 M3 10a9 9 0 1 1 1 7 M12 7v5l4 2',
+    grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+    eye: 'M2 12Q12-3 22 12 12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
+    expand: 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6'
+  }));
+  return (name, size = 16) => {
+    const side = Number.isFinite(size) && size > 0 ? size : 16;
+    return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="${side}" height="${side}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths.get(name) || paths.get('none')}"/></svg>`;
+  };
+})();

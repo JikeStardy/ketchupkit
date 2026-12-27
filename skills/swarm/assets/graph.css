@@ -1,0 +1,14 @@
+#sz .graph-slot{position:absolute}
+#sz .graph-slot .node{inset:0;width:100%;height:100%}
+#sz .graph-layers .adjacent{border-color:var(--chosen)}
+#sz .graph-layers .nm,#sz .graph-layers .btm{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+#sz .graph-layers .nm bdi,#sz .graph-layers .mono{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sz .graph-layers .nm .mono{flex-shrink:0;max-width:46%;color:var(--muted)}
+#sz .graph-layers .entry{min-width:0}
+#sz .graph-layers .entry .nm{font-weight:600}
+#sz .graph-layers .entry small{color:var(--muted);line-height:1.45}
+#sz .graph-layers .sz-link.accepted{stroke:var(--ok)}
+#sz .graph-layers .link-tip.accepted{fill:var(--ok)}
+#sz .graph-layers .sz-link.blocked{stroke:var(--wait);stroke-dasharray:5 5}
+#sz .graph-layers .link-tip.blocked{fill:var(--wait)}
+#sz .graph-layers .sz-link:not(.chosen),#sz .graph-layers .link-tip:not(.chosen){opacity:.65}

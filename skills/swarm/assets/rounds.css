@@ -1,0 +1,22 @@
+#sz .tt-empty { text-align:center; color:var(--muted); padding:36px 8px }
+#sz .tt-track > .tt-bar { background:var(--tone); min-width:3px; max-width:100% }
+#sz .tt-track .tt-round, #sz .tt-task {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  text-align:left;
+}
+#sz .tt-track .tt-round { left:0; right:0; transform:none; color:var(--tone) }
+#sz .tt-state { color:var(--tone) }
+#sz .tt-state small { display:block; color:var(--tone); font-size:11px }
+#sz .tt-small .tt-row { row-gap:1px }
+#sz .tt-small .tt-task {
+  grid-column:1 / 4;
+  color:var(--muted);
+  font-size:11px;
+}
+#sz .tt-tools { font-size:11px; color:var(--muted) }
+#sz .tt-small .tt-recycle { font-size:10px; gap:4px }
+#sz .tt-small .tt-head, #sz .tt-small .tt-row {
+  grid-template-columns:minmax(58px,.85fr) 1fr 1.05fr max-content;
+}
+#sz .tt-small .tt-head > :last-child, #sz .tt-small .tt-state, #sz .tt-tools { min-width:4em }
