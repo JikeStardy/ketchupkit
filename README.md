@@ -1,5 +1,7 @@
 # 🍅 KetchupKit
 
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE) · [安装教程](docs/installation.md)
+
 **My secret sauce for AI agents.**
 
 一组我日常使用的 Codex Skills。让主代理决定哪些工作值得并行、哪些假设值得挑战，并用本机看板跟踪每次派工和取舍。
@@ -25,6 +27,18 @@ $zerg --keep 1h 查清重复提交的根因，修复后验证。
 
 ## 安装
 
+[完整安装教程](docs/installation.md)涵盖私有仓库访问、安装位置、更新、验证和同名冲突。请选择一种方式管理同一组技能。
+
+### 通过 Skills CLI 安装到当前项目
+
+在需要使用技能的项目根目录运行。需要 Node.js 22.20+、Python 3.9+ 和仓库读取权限。两项技能需一起安装。
+
+```sh
+npx skills@1.12.2 add JikeStardy/ketchupkit -p -a codex --skill swarm zerg
+```
+
+### 通过 KetchupKit 安装到个人 Codex 目录
+
 需要 macOS 或 Linux、Python 3.9+ 和支持原生子代理的 Codex。安装器与看板只使用 Python 标准库。已有本地副本时，可以跳过克隆并直接进入仓库根目录。
 
 ```sh
@@ -37,7 +51,7 @@ cd ketchupkit
 
 默认安装至 `$CODEX_HOME/skills`，未设置环境变量时使用 `~/.codex/skills`。安装后在新会话里输入 `$swarm` 或 `$zerg`。两个入口共用一份看板，安装器始终同时检查两者。
 
-如果已经有同名 Skill，先看 `status`。`identical, unmanaged` 表示内容相同，首次安装只登记版本和内容摘要。`conflict` 表示存在不同的本地内容，整组操作会停止。请先备份并对比改动，安装器没有强制覆盖开关。
+如果已经有同名 Skill，先看 `status`。`identical, unmanaged` 表示内容相同，首次安装只登记版本和内容摘要。`conflict` 表示存在不同的本地内容，整组复制操作会停止。请先备份并对比改动，安装器没有强制覆盖开关。
 
 可以指定隔离目录试用安装流程，命令中的 `--home` 指向 Codex 的根目录。
 
@@ -47,7 +61,21 @@ demo_home="$(mktemp -d)"
 ./ketchupkit status --home "$demo_home"
 ```
 
+### 开发者使用软链接
+
+在长期保留的本地仓库运行以下命令。两个入口将直接使用当前工作树，修改和切换分支都会影响下次加载。
+
+```sh
+./ketchupkit link --dry-run
+./ketchupkit link
+./ketchupkit status
+```
+
+`link` 会备份原有的同名技能目录。`unlink` 恢复原状。链接期间只需更新 Git 工作树。详见[开发者模式](docs/installation.md#开发者模式)。
+
 ## 更新
+
+通过 Skills CLI 安装的用户请按[对应方式更新](docs/installation.md#更新)。以下命令仅适用于自带安装器的副本模式。
 
 安装器从当前工作树读取文件。使用 Git 管理来源版本，更新前先检查改动。已配置远端跟踪分支的克隆可以这样更新。
 
@@ -109,3 +137,7 @@ npm pack --dry-run
 ```
 
 当前采用 Git 分发。`package.json` 设置了 `private: true`，尚未发布 npm 包。
+
+## 许可证
+
+[MIT License](LICENSE) · Copyright (c) 2026 JikeStardy

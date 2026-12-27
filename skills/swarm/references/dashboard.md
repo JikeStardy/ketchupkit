@@ -6,10 +6,11 @@
 
 `start` 默认在**本轮收尾后**保留 30 分钟。用户指定 `--keep 45m`、`--keep 1h`、`--keep 90s` 或“结束后保留十分钟”时，将对应参数加到 `start`，例如 `--keep 10m`。无单位的整数按秒，范围 0 至 86400 秒。`--keep 0` 仍开实时看板，结束立即回收。“不开看板”则跳过整个流程。时长不占子代理人数，也不改变实时工作的时限。
 
-用本文件所在目录的 `../scripts/dashboard.py`。本机默认路径如下。选实际模式，替换示例清单。任务编号用 T01、T02 等，`agent` 精确匹配原生工具的 `task_name` 短名或复用目标末段，`deps` 仅登记**必须先通过验收**的前置任务。标题、任务名仅使用简短脱敏标签。不要传入用户原话、材料名、路径、提示词、工具内容或密钥。
+用本文件所在目录的 `../scripts/dashboard.py`。从当前加载的这份文档推导 Swarm 根目录，将示例中的 `SWARM_DIR` 替换为该目录的实际绝对路径。项目级和全局安装目录可能不同，不要从当前工作目录或其他同名安装猜测。选实际模式，替换示例清单。任务编号用 T01、T02 等，`agent` 精确匹配原生工具的 `task_name` 短名或复用目标末段，`deps` 仅登记**必须先通过验收**的前置任务。标题、任务名仅使用简短脱敏标签。不要传入用户原话、材料名、路径、提示词、工具内容或密钥。
 
 ```sh
-D="${CODEX_HOME:-$HOME/.codex}/skills/swarm/scripts/dashboard.py"
+SWARM_DIR="/absolute/path/to/swarm"
+D="$SWARM_DIR/scripts/dashboard.py"
 python3 -B "$D" start --mode swarm --title '导出修复' --plan - <<'JSON'
 [
   {"id":"T01","name":"复现失败","agent":"repro","purpose":"explore","direction":"核实空输入能否触发异常"},

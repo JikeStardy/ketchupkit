@@ -38,15 +38,128 @@ def current(folder):
     return digest(folder) if os.path.lexists(folder) else None
 
 
+def link_plan(target, record, action, quiet):
+    if record.is_symlink() or (record.parent / "backups").is_symlink():
+        raise ValueError("Unsafe link metadata path")
+    data = json.loads(record.read_text()) if record.exists() else None
+    owned = record.exists()
+    if owned and (not isinstance(data, dict) or data.get("source") != str(SOURCE)):
+        raise ValueError("Invalid receipt or links owned by another checkout")
+    links = {}
+    for name in PAIR:
+        path = target / name
+        if path.is_symlink():
+            dest = os.readlink(path)
+            links[name] = owned and dest == str(SOURCE / name)
+            label = "linked" if links[name] else "foreign link"
+            if not (path / "SKILL.md").is_file():
+                label += " (broken)"
+            label += f" -> {dest}"
+        elif owned:
+            label = "expected link missing or replaced"
+        else:
+            label = "will back up and link" if path.exists() else "will link"
+        if not quiet:
+            print(f"  {name:8} {label}")
+    if owned:
+        key = data.get("backup")
+        saved = data.get("previous")
+        if (not isinstance(key, str) or not key.startswith("link-") or Path(key).name != key
+                or not isinstance(saved, dict) or set(saved) != set(PAIR)):
+            raise ValueError("Invalid link backup receipt")
+        backup = record.parent / "backups" / key
+        if not quiet:
+            print(f"Backup: {backup}")
+        if backup.is_symlink() or not backup.is_dir():
+            raise ValueError("Missing or unsafe backup")
+        if not all(links.get(n) for n in PAIR):
+            raise ValueError("Expected both original links. No changes.")
+        if action == "unlink":
+            for name in PAIR:
+                if current(backup / name) != saved[name]:
+                    raise ValueError(f"Backup changed: {name}")
+            return backup, saved
+        if action in ("install", "update"):
+            raise ValueError("Linked. Update the checkout or run unlink first.")
+        if action == "link":
+            print("Already linked.")
+        return None
+    if links or action != "link":
+        raise ValueError("No matching link receipt. Refusing to replace external links.")
+    have = {n: current(target / n) for n in PAIR}
+    for name in PAIR:
+        if have[name] is not None:
+            entry = target / name / "SKILL.md"
+            if not entry.is_file() or f"name: {name}" not in entry.read_text().splitlines()[:10]:
+                raise ValueError(f"Unrecognized skill: {name}")
+    return None, have
+
+
+def switch_links(target, receipt, backup, previous):
+    record = receipt.with_name("link.json")
+    target.mkdir(exist_ok=True)
+    linking = backup is None
+    if linking:
+        base = record.parent / "backups"
+        base.mkdir(mode=0o700, exist_ok=True)
+        backup = Path(tempfile.mkdtemp(prefix="link-", dir=base))
+        print(f"Backup: {backup}", flush=True)
+    moved, placed = [], []
+    try:
+        for name in PAIR:
+            path = target / name
+            original = backup / name
+            if linking:
+                if current(path) != previous[name]:
+                    raise ValueError(f"Changed during link: {name}")
+                if previous[name] is not None:
+                    path.rename(original)
+                    moved.append(name)
+                path.symlink_to(SOURCE / name, target_is_directory=True)
+                placed.append(name)
+            else:
+                if os.readlink(path) != str(SOURCE / name):
+                    raise ValueError(f"Changed during unlink: {name}")
+                path.unlink()
+                moved.append(name)
+                if previous[name] is not None:
+                    original.rename(path)
+                    placed.append(name)
+        if linking:
+            data = dict(source=str(SOURCE), backup=backup.name, previous=previous)
+            pending = backup / "pending.json"
+            pending.write_text(json.dumps(data, indent=2) + "\n")
+            pending.replace(record)
+        else:
+            record.unlink()
+    except BaseException:
+        for name in reversed(placed):
+            path = target / name
+            if linking:
+                path.unlink()
+            else:
+                path.rename(backup / name)
+        for name in reversed(moved):
+            path = target / name
+            if linking:
+                (backup / name).rename(path)
+            else:
+                path.symlink_to(SOURCE / name, target_is_directory=True)
+        raise
+    print("Linked swarm + zerg." if linking else "Restored previous state.")
+
+
 def inspect(target, receipt, action, *, quiet=False):
     for path in (SOURCE, target, receipt.parent, receipt):
         if path.is_symlink():
             raise ValueError(f"Refusing symbolic link: {path}")
     if target.resolve() == SOURCE.resolve() or SOURCE in target.resolve().parents:
         raise ValueError("Choose a Codex home outside the source skills")
+    record = receipt.with_name("link.json")
+    if action == "unlink":
+        return link_plan(target, record, action, quiet)
     for name in PAIR:
-        dest = (target / name).resolve()
-        if dest in SOURCE.parents:
+        if target / name in SOURCE.parents:
             raise ValueError("Destination contains this checkout")
         if not (SOURCE / name / "SKILL.md").is_file():
             raise ValueError(f"Incomplete package: missing {name}/SKILL.md")
@@ -54,11 +167,13 @@ def inspect(target, receipt, action, *, quiet=False):
                  "scripts/dashboard.py", "assets/shell.html"):
         if not (SOURCE / "swarm" / item).is_file():
             raise ValueError(f"Incomplete package: missing {item}")
+    want = {name: digest(SOURCE / name) for name in PAIR}
+    if action == "link" or os.path.lexists(record) or any((target / n).is_symlink() for n in PAIR):
+        return link_plan(target, record, action, quiet)
     old = json.loads(receipt.read_text()) if receipt.exists() else None
     if old is not None and (not isinstance(old, dict) or
                             not isinstance(old.get("skills"), dict)):
         raise ValueError("Invalid KetchupKit receipt")
-    want = {name: digest(SOURCE / name) for name in PAIR}
     have = {name: current(target / name) for name in PAIR}
     managed = old["skills"] if old else {}
     blocked = []
@@ -129,7 +244,7 @@ def apply(target, receipt, have, new):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("action", choices=("status", "install", "update"))
+    cli.add_argument("action", choices=("status", "install", "update", "link", "unlink"))
     cli.add_argument("--home", type=Path, default=Path(os.getenv("CODEX_HOME") or Path.home()/".codex"))
     cli.add_argument("--dry-run", action="store_true", help="Inspect without writing")
     cli.add_argument("--version", action="version", version=VERSION)
@@ -145,7 +260,8 @@ def main():
         fcntl.flock(fd, fcntl.LOCK_EX)
         plan = inspect(target, receipt, args.action, quiet=True)
         if plan:
-            apply(target, receipt, *plan)
+            execute = switch_links if args.action in ("link", "unlink") else apply
+            execute(target, receipt, *plan)
     finally:
         os.close(fd)
 

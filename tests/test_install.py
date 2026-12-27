@@ -104,3 +104,67 @@ class InstallTest(unittest.TestCase):
         for name in ("swarm", "zerg"):
             self.assertFalse((self.target / name / "added").exists())
             self.assertTrue((self.target / name / "SKILL.md").is_file())
+
+    def test_link_empty_and_live_source(self):
+        self.cli("link", "--dry-run")
+        self.assertFalse(self.home.exists())
+        self.cli("link")
+        self.assertIn("Already linked", self.cli("link"))
+        self.assertEqual(self.cli("status").count("linked ->"), 2)
+        for name in ("swarm", "zerg"):
+            dest = self.target / name
+            self.assertTrue(dest.is_symlink())
+            (self.repo / "skills" / name / "edit").touch()
+            self.assertTrue((dest / "edit").exists())
+        for action in ("install", "update"):
+            self.cli(action, failure=True)
+        self.cli("unlink", "--dry-run")
+        self.assertTrue((self.target / "zerg").is_symlink())
+        self.cli("unlink")
+        self.assertEqual(list(self.target.iterdir()), [])
+
+    def test_link_restores_local_edits_and_receipt(self):
+        self.cli("install")
+        before = self.receipt.read_bytes()
+        note = self.target / "swarm/notes"
+        note.write_text("private")
+        self.cli("link")
+        self.assertFalse(note.exists())
+        self.cli("unlink")
+        self.assertEqual(note.read_text(), "private")
+        self.assertEqual(before, self.receipt.read_bytes())
+        self.assertIn("conflict", self.cli("status"))
+
+    def test_link_rejects_foreign_or_replaced_link(self):
+        self.cli("link")
+        link = self.target / "zerg"
+        link.unlink()
+        link.symlink_to(self.root / "missing")
+        for action in ("status", "unlink", "link"):
+            self.assertIn("foreign link", self.cli(action, failure=True))
+            self.assertTrue((self.target / "swarm").is_symlink())
+        self.receipt.with_name("link.json").unlink()
+        self.cli("link", failure=True)
+
+    def test_missing_source_allows_unlink(self):
+        self.cli("link")
+        (self.repo / "skills/zerg/SKILL.md").unlink()
+        self.cli("status", failure=True)
+        self.cli("unlink")
+        self.assertFalse(os.path.lexists(self.target / "zerg"))
+
+    def test_link_rollback_and_corrupt_backup(self):
+        import runpy
+        from unittest.mock import patch
+        self.cli("install")
+        app = runpy.run_path(str(self.repo / "ketchupkit"))
+        plan = app["inspect"](self.target, self.receipt, "link", quiet=True)
+        with patch.object(Path, "replace", side_effect=OSError("write failed")):
+            with self.assertRaises(OSError):
+                app["switch_links"](self.target, self.receipt, *plan)
+        self.assertEqual(self.cli("status").count("current"), 2)
+        self.cli("link")
+        backup = next(self.receipt.parent.glob("backups/link-*/swarm"))
+        (backup / "extra").touch()
+        self.cli("unlink", failure=True)
+        self.assertEqual(self.cli("status").count("linked ->"), 2)

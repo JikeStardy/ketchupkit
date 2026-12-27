@@ -2,9 +2,10 @@
   "name": "ketchupkit",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Codex skills for parallel work, independent exploration and local agent dashboards",
   "bin": { "ketchupkit": "./ketchupkit" },
-  "files": ["ketchupkit", "skills/"],
+  "files": ["ketchupkit", "skills/", "docs/installation.md"],
   "scripts": {
     "test": "python3 -B -m unittest discover -s tests && python3 -B -m unittest discover -s skills/swarm/tests && node --test skills/swarm/tests/*.test.js"
   }
