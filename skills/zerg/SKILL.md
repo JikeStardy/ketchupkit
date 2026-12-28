@@ -1,13 +1,13 @@
 ---
 name: zerg
-description: "开放题探索有望改变结论的备选，明确任务用满有效并发并持续补位，自动开启临时进度看板，直到目标通过验收。用于 $zerg 或明确要求开满并持续派工的任务。一般并行、指定人数或仅询问用法时不自动启用。"
+description: "开放题探索有望改变结论的备选，明确任务用满有效并发并持续补位，按偏好提供临时进度看板，直到目标通过验收。用于 $zerg 或明确要求开满并持续派工的任务。一般并行、指定人数或仅询问用法时不自动启用。"
 ---
 
 # Zerg
 
 先确认同一安装目录下存在 `../swarm/references/coordination.md`。若缺失，说明 Zerg 依赖 Swarm，提示用户在同一作用域补装两项技能，不启动不完整的调度。先读同级技能中的[共用派工规则](../swarm/references/coordination.md)，路径从本文件所在目录解析。一个主代理、一份清单，直接调原生子代理。不要再启动一轮 Swarm。仅计划、只读、人数、模型和停止条件均按共用规则执行。主代理可直接判断，用脚本或宿主确实支持的程序化工具调用批量核验。工具调用不计人数。每个共享写入目标只指定一名负责人。
 
-**实际派工默认带看板。** 第一次派工前，主代理按[临时看板流程](../swarm/references/dashboard.md)执行 `start --mode zerg`，传入用户指定的 `--keep`，立即给出本机链接。在 `plan` 用 `purpose` 标记执行、批量、探索或复核，用 `direction` 简述要验证什么，枚举见看板流程。主代理验收后用 `accept` 填脱敏的 `summary`、`contribution`、`decision`、`reason`，`fail` 只填结果摘要 `summary`。补位间隙继续保持实时。最终收尾用 `seal` 转为只读回放，默认 30 分钟，最终答复附原链接和到期时间。`--keep 0` 不留回放。取消或要求立即清除时用 `finish`。仅计划或不派工时跳过。
+**先按共用规则读取 AGENTS.md 的 KetchupKit 偏好。** 遵守 `ketchupkit.max_parallel`。若 `ketchupkit.dashboard = off` 且本轮未明确开启，跳过本段全部看板操作，只用文字报告。 第一次派工前，主代理按[临时看板流程](../swarm/references/dashboard.md)执行 `start --mode zerg`，传入用户指定的 `--keep`，立即给出本机链接。在 `plan` 用 `purpose` 标记执行、批量、探索或复核，用 `direction` 简述要验证什么，枚举见看板流程。主代理验收后用 `accept` 填脱敏的 `summary`、`contribution`、`decision`、`reason`，`fail` 只填结果摘要 `summary`。补位间隙继续保持实时。最终收尾用 `seal` 转为只读回放，默认 30 分钟，最终答复附原链接和到期时间。`--keep 0` 不留回放。取消或要求立即清除时用 `finish`。仅计划或不派工时跳过。
 
 - `$zerg 把所有模块的失败用例修到通过` → 把同源失败先整批复现，按独立根因积极并行。
 - `$zerg --keep 45m 复核所有模块` → 按独立的审查范围派工，收尾后可回看 45 分钟。

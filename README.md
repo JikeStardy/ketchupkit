@@ -6,6 +6,16 @@
 
 一组我日常使用的 Codex Skills。让主代理决定哪些工作值得并行、哪些假设值得挑战，并用本机看板跟踪每次派工和取舍。
 
+## 复制给 AI 安装
+
+把这段话复制给有本机终端权限的 Codex。
+
+```text
+请按 https://github.com/JikeStardy/ketchupkit/blob/main/docs/ai-install.md 帮我安装或检查 Codex 的 Swarm 和 Zerg。先检查已有安装，根据可用的使用记录推荐并发上限，一次问我安装范围、是否调整上限和是否启用看板。等我选择后再改配置，最后验证两个入口，并告诉我如何更新和撤销。
+```
+
+[查看安装助手指引](docs/ai-install.md) · [手动安装](docs/installation.md)。直接运行 `npx skills add JikeStardy/ketchupkit` 时请选择 Swarm 和 Zerg 两项及 Codex。CLI 只安装文件，个性化问答由 AI 执行。
+
 ## 选一个入口
 
 | 我想做什么 | 调用 | 主代理如何收尾 |
@@ -94,7 +104,7 @@ git pull --ff-only
 
 ## 跟踪一次协作
 
-实际派出子代理时，主会话默认给出仅限本机访问的临时链接。直接完成的小任务和只给计划的请求会跳过看板。
+实际派出子代理且未关闭看板时，主会话默认给出仅限本机访问的临时链接。直接完成的小任务和只给计划的请求会跳过看板。
 
 | 视图 | 可以查看 |
 | --- | --- |

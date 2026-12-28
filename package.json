@@ -5,7 +5,7 @@
   "license": "MIT",
   "description": "Codex skills for parallel work, independent exploration and local agent dashboards",
   "bin": { "ketchupkit": "./ketchupkit" },
-  "files": ["ketchupkit", "skills/", "docs/installation.md"],
+  "files": ["ketchupkit", "skills/", "docs/"],
   "scripts": {
     "test": "python3 -B -m unittest discover -s tests && python3 -B -m unittest discover -s skills/swarm/tests && node --test skills/swarm/tests/*.test.js"
   }

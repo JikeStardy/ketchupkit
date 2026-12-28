@@ -1,13 +1,13 @@
 ---
 name: swarm
-description: "按交付需要选择直接执行、工具或 Codex 原生子代理，遵守数量、模型和推理强度，自动开启临时进度看板，合并并验收。用于 $swarm 或要求现在分工执行的请求。未点名入口且明确要求持续满并发时用 zerg。仅讨论用法、写派工提示词、禁止委派或指定 pstack:swarm 时跳过。"
+description: "按交付需要选择直接执行、工具或 Codex 原生子代理，遵守数量、模型和推理强度，按偏好提供临时进度看板，合并并验收。用于 $swarm 或要求现在分工执行的请求。未点名入口且明确要求持续满并发时用 zerg。仅讨论用法、写派工提示词、禁止委派或指定 pstack:swarm 时跳过。"
 ---
 
 # Swarm
 
 用户给目标，主代理对最终交付负责。先读[共用派工规则](references/coordination.md)（路径相对于本技能目录）。先定验收标准。单点判断由主代理完成，重复核对可用脚本或宿主确实支持的程序化工具调用。需要独立判断或分头推进时直接派原生子代理。用户指定确切人数、组配或要求委派时照办，人数上限只限制并发。工具调用不计人数。
 
-**实际派工默认带看板。** 第一次派工前，主代理按[临时看板流程](references/dashboard.md)执行 `start --mode swarm`，传入用户指定的 `--keep`，立即给出本机链接。在 `plan` 用 `purpose` 标记执行、批量、探索或复核，用 `direction` 简述要验证什么，枚举见看板流程。主代理验收后用 `accept` 填脱敏的 `summary`、`contribution`、`decision`、`reason`，`fail` 只填结果摘要 `summary`。收尾用 `seal` 转为只读回放，默认 30 分钟，最终答复附原链接和到期时间。`--keep 0` 不留回放。取消或要求立即清除时用 `finish`。仅计划或不派工时跳过。
+**先按共用规则读取 AGENTS.md 的 KetchupKit 偏好。** 遵守 `ketchupkit.max_parallel`。若 `ketchupkit.dashboard = off` 且本轮未明确开启，跳过本段全部看板操作，只用文字报告。 第一次派工前，主代理按[临时看板流程](references/dashboard.md)执行 `start --mode swarm`，传入用户指定的 `--keep`，立即给出本机链接。在 `plan` 用 `purpose` 标记执行、批量、探索或复核，用 `direction` 简述要验证什么，枚举见看板流程。主代理验收后用 `accept` 填脱敏的 `summary`、`contribution`、`decision`、`reason`，`fail` 只填结果摘要 `summary`。收尾用 `seal` 转为只读回放，默认 30 分钟，最终答复附原链接和到期时间。`--keep 0` 不留回放。取消或要求立即清除时用 `finish`。仅计划或不派工时跳过。
 
 - `$swarm 修好导出失败并补回归测试` → 复现和修复能独立推进时并行。单点修复连同回归可由同一人完成，明确要求派人的例外。
 - `$swarm 4 路 model-a@medium 只读审查当前改动` → 派 4 名该配置的子代理。
