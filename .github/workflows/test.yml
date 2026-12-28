@@ -1,17 +1,120 @@
 name: KetchupKit tests
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Optional OpenAI model ID for four paid decision checks (main only)
+        type: string
+        required: false
 permissions:
   contents: read
+
 jobs:
   test:
+    name: Unit tests and package
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: '22'
+          package-manager-cache: false
       - run: npm test
       - run: npm pack --dry-run
+
+  install:
+    name: Skills CLI installation
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install this checkout and serve both dashboards
+        run: python3 -B .github/scripts/install_check.py
+      - name: Verify anonymous installation from public main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'JikeStardy/ketchupkit'
+        run: python3 -B .github/scripts/install_check.py --public
+
+  browser:
+    name: Dashboard in Chrome
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Install Playwright outside the checkout
+        run: npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts --no-audit --no-fund playwright@1.66.1
+      - name: Require Chrome and reject skipped tests
+        shell: bash
+        run: |
+          export NODE_PATH="$RUNNER_TEMP/browser/node_modules"
+          export SWARM_TEST_CHROME="$(command -v google-chrome)"
+          test -x "$SWARM_TEST_CHROME"
+          node --test --test-reporter=tap --test-concurrency=1 skills/swarm/tests/*.test.js | tee "$RUNNER_TEMP/dashboard.tap"
+          grep -qx '# skipped 0' "$RUNNER_TEMP/dashboard.tap"
+
+  secrets-scan:
+    name: Scan tracked files for secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - run: python -m pip install detect-secrets==1.5.0
+      - name: Flag potential secrets without printing their values
+        shell: bash
+        run: |
+          detect-secrets scan --no-verify | python -c '
+          import json, sys
+          findings = json.load(sys.stdin)["results"]
+          for path, items in findings.items():
+              for hit in items:
+                  print(repr(path), hit["line_number"], hit["type"])
+          sys.exit(bool(findings))'
+
+  contracts:
+    name: Skill instructions and dependencies
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: python3 -B .github/scripts/skills_check.py
+
+  decisions:
+    name: Optional model decisions
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.model != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Evaluate planning and preference handling without tools
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          EVAL_MODEL: ${{ inputs.model }}
+        run: python3 -B .github/scripts/skills_check.py --model
