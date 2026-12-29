@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -61,6 +62,37 @@ class InstallTest(unittest.TestCase):
         saved = list(self.receipt.parent.glob("transaction-*/previous-swarm/SKILL.md"))
         self.assertEqual([p.read_text() for p in saved], [old])
         self.assertEqual(marker.read_text(), "safe")
+
+    def test_installed_dashboard_renders_after_install_and_update(self):
+        for action in ("install", "update"):
+            if action == "update":
+                with (self.repo / "skills/swarm/assets/shell.html").open("a") as shell:
+                    shell.write("<!-- updated dashboard -->")
+            self.cli(action)
+            html = subprocess.check_output(
+                [sys.executable, "-B", "-c", "import render; print(render.render('test'))"],
+                cwd=self.target / "swarm/scripts", text=True,
+            )
+            self.assertIn('<script nonce="test">', html)
+            self.assertIn("<style>", html)
+            if action == "update":
+                self.assertIn("<!-- updated dashboard -->", html)
+
+    def test_missing_dashboard_script_blocks_paired_update(self):
+        self.cli("install")
+        receipt = self.receipt.read_bytes()
+        (self.repo / "skills/zerg/new-file").touch()
+        for name in ("dashboard.py", "render.py", "ledger.py", "codex_feed.py"):
+            with self.subTest(name=name):
+                script = self.repo / "skills/swarm/scripts" / name
+                backup = script.rename(self.root / name)
+                try:
+                    self.assertIn(name, self.cli("update", failure=True))
+                    self.assertFalse((self.target / "zerg/new-file").exists())
+                    self.assertTrue((self.target / "swarm/scripts" / name).is_file())
+                    self.assertEqual(self.receipt.read_bytes(), receipt)
+                finally:
+                    backup.rename(script)
 
     def test_local_changes_block_whole_update(self):
         self.cli("install")

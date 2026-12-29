@@ -1,10 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '../assets/frame.js'), 'utf8');
-const buildFrame = vm.runInNewContext(source + '\nbuildFrame');
+const {buildFrame} = require('./ui.cjs');
 const plan = [
   {ms:0, type:'plan', task:'T01', name:'First'},
   {ms:0, type:'plan', task:'T02', name:'Second', deps:['T01']}

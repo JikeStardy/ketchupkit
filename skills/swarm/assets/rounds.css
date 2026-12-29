@@ -1,22 +1,40 @@
-#sz .tt-empty { text-align:center; color:var(--muted); padding:36px 8px }
-#sz .tt-track > .tt-bar { background:var(--tone); min-width:3px; max-width:100% }
-#sz .tt-track .tt-round, #sz .tt-task {
-  overflow:hidden;
-  text-overflow:ellipsis;
-  text-align:left;
-}
-#sz .tt-track .tt-round { left:0; right:0; transform:none; color:var(--tone) }
-#sz .tt-state { color:var(--tone) }
-#sz .tt-state small { display:block; color:var(--tone); font-size:11px }
-#sz .tt-small .tt-row { row-gap:1px }
-#sz .tt-small .tt-task {
-  grid-column:1 / 4;
-  color:var(--muted);
-  font-size:11px;
-}
-#sz .tt-tools { font-size:11px; color:var(--muted) }
-#sz .tt-small .tt-recycle { font-size:10px; gap:4px }
-#sz .tt-small .tt-head, #sz .tt-small .tt-row {
-  grid-template-columns:minmax(58px,.85fr) 1fr 1.05fr max-content;
-}
-#sz .tt-small .tt-head > :last-child, #sz .tt-small .tt-state, #sz .tt-tools { min-width:4em }
+#sz .kr-timechart{--who:76px;--names:114px;min-height:100%;width:100%;padding:28px var(--gutter) 22px}
+#sz .kr-axis{padding:0 var(--names) 15px var(--who)}
+#sz .kr-axis>div{position:relative;height:18px}
+#sz .kr-axis span{position:absolute;transform:translateX(-50%);font:10.5px var(--mono);color:var(--muted)}
+#sz .kr-axis span:first-child{transform:none}
+#sz .kr-axis span:last-child{transform:translateX(-100%)}
+#sz .kr-lanes{position:relative;border-block:1px solid var(--rule);background:color-mix(in srgb,var(--stage) 68%,transparent)}
+#sz .kr-lane{display:grid;grid-template-columns:var(--who) minmax(0,1fr) var(--names);min-height:52px;align-items:stretch}
+#sz .kr-lanes:has(.kr-lane:nth-child(7)) .kr-lane{min-height:36px}
+#sz .kr-lanes:has(.kr-lane:nth-child(12)) .kr-lane{min-height:33px}
+#sz .kr-lanes:not(:has(.kr-lane:nth-child(5))) .kr-lane{min-height:73px}
+#sz .kr-lane+.kr-lane{border-top:1px solid var(--rule)}
+#sz .kr-worker{background:color-mix(in srgb,var(--brand) 6%,var(--stage))}
+#sz .kr-workerlabel{justify-content:flex-start;padding-left:4px;overflow:hidden}
+#sz .kr-track{position:relative;overflow:hidden;background-image:linear-gradient(90deg,var(--rule) 1px,transparent 1px);background-size:25% 100%}
+#sz .kr-ids{display:flex;gap:1px;align-items:center;flex-wrap:wrap;justify-content:flex-end;line-height:1;max-width:100%;padding:2px 0 2px 4px}
+#sz .kr-ids button{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:11px var(--mono);padding:4px;color:var(--muted)}
+#sz .kr-ids button[aria-pressed=true]{color:var(--brand);font-weight:600;background:color-mix(in srgb,var(--brand) 12%,var(--paper))}
+#sz .kr-span,#sz .kr-review{position:absolute;top:50%;transform:translateY(-50%);height:21px;border-radius:4px}
+#sz .kr-span,#sz .kr-span:not(:disabled):hover{background:var(--tone);overflow:hidden;color:var(--badge-ink);font:500 10.5px var(--mono);z-index:1}
+#sz .kr-span:not(:disabled):hover{filter:brightness(1.14)}
+#sz .kr-span[aria-pressed=true]{box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 15%,transparent)}
+#sz .kr-review{background:repeating-linear-gradient(125deg,color-mix(in srgb,var(--rev) 35%,transparent) 0 2px,color-mix(in srgb,var(--rev) 7%,transparent) 2px 5px)}
+#sz .kr-cursor{inset:0 var(--names) 0 var(--who);position:absolute;pointer-events:none;z-index:2}
+#sz .kr-bound,#sz .kr-needle{position:absolute;top:-3px;bottom:-2px;width:0;border-left:1px dashed var(--wire)}
+#sz .kr-needle{border-left:1.5px solid var(--ink)}
+#sz .kr-needle:before{content:"";position:absolute;left:-4.5px;top:-3px;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid var(--ink)}
+#sz .kr-shelf{display:flex;gap:8px 10px;align-items:center;flex-wrap:wrap;font-size:12px;margin-top:22px;color:var(--muted)}
+#sz .kr-shelf button{max-width:100%;overflow-wrap:anywhere;color:var(--ink2);background:var(--paper);padding:6px 9px;border:1px solid var(--rule);border-radius:7px}
+#sz .kr-shelf button[aria-pressed=true]{border-color:var(--brand)}
+#sz .kr-needle[data-tail=true]:before{left:-7.5px}
+#sz .kr-timechart{overflow:auto}
+#sz .kr-axis>div{container-type:inline-size}
+#sz .kr-axis span{white-space:nowrap}
+#sz .kr-shelf button{max-width:100%;overflow-wrap:anywhere}
+#sz .kr-span{container-type:inline-size}
+#sz .kr-span:focus-visible{z-index:3;outline-offset:-2px}
+@container (max-width:28px){#sz .kr-span span{display:none}}
+@container (max-width:340px){#sz .kr-axis span:nth-child(even):not(:last-child){display:none}}
+@container (max-width:200px){#sz .kr-axis span:not(:first-child,:last-child){display:none}}

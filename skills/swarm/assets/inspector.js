@@ -1,94 +1,122 @@
-function details(f) {
-  const agents = new Map(f.nodes.map(a => [a.id, a]));
-  const tasks = new Map(f.tasks.map(t => [t.id, t]));
-  const agent = agents.get(pick);
-  const selected = agent || tasks.get(pick);
+function inspector(f, st) {
+  const t = f.lookup.get(st.focus);
+  if (!t) return empty('任务详情', '登记后可查看分工和进度');
+  const zerg = st.mode === 'zerg';
+  const section = (label, html) => html
+    ? `<div class="kr-section"><h4>${esc(label)}</h4>${html}</div>` : '';
+  const note = (label, text) => text ? section(label, `<div class="kr-summary">${esc(text)}</div>`) : '';
+  const ref = id => {
+    const target = f.lookup.get(id);
+    return target ? taskRef(id, target.name) : esc(id);
+  };
+  const last = t.runs.at(-1);
+  const selected = t.runs[st.attempt] || last;
+  const worker = f.nodes.find(a => a.id === (st.agent || selected?.agent || t.agent));
+  const owner = worker && last
+    ? `<button type="button" class="kr-owner" data-owner="${esc(worker.id)}" aria-pressed="${!!st.agent}"
+        aria-label="查看代理 ${esc(worker.id)} 的执行记录">${person(worker.id)}<span>${worker.runs.length} 回合</span>${icon('chev',13)}</button>`
+    : `<span class="kr-muted">${t.agent ? '计划 · '+esc(t.agent) : '尚未指派'}</span>`;
+  const elapsed = last ? '执行 '+duration(t.timing.work)
+    : t.waiting.length ? '已等 '+duration(t.timing.deps) : '未开工';
+  let html = `<div class="kr-detailhead"><span>${esc(t.id)}</span>${tag(kind(t),status(t))}
+    <button type="button" data-act="pin" class="kr-pin" aria-pressed="${!!st.pin}"
+      aria-label="${st.pin?'取消固定，跟随回放':'固定此项'}">${icon('pin',14)}${st.pin?'已固定':'跟随'}</button></div>
+    <h3>${esc(t.name)}</h3><div class="kr-quick">${owner}<span>${elapsed}</span></div>`;
 
-  function link(node, title = node.name, state = node.status) {
-    return `<button type="button" class="dep" data-id="${esc(node.id)}">
-      <span class="mono">${esc(node.id)}</span><span class="inspect-name">${esc(title)}</span>
-      ${status(state)}${ico('chev', 13)}</button>`;
+  if (selected && t.runs.length > 1 && Number.isInteger(st.attempt)) {
+    html += `<div class="kr-trivia">所选第 ${st.attempt+1} 轮 · ${esc(selected.agent)} · ${esc(status(selected))}</div>`;
   }
 
-  function group(title, nodes, count = nodes.length) {
-    if (!nodes.length) return '';
-    return `<div class="flow"><div class="sided"><h3>${title}</h3><small>${count}</small></div>
-      ${nodes.map(node => link(node)).join('')}</div>`;
+  function dependencies() {
+    const before = t.deps.map(id => {
+      const pre = f.lookup.get(id);
+      if (!pre) return `<div class="kr-muted">${esc(id)} · 未登记</div>`;
+      return `<button type="button" class="kr-dep" data-target="${esc(id)}">${statusDot(kind(pre),15)}
+        <span>${esc(id)}</span><b>${esc(pre.name)}</b><span>${esc(status(pre))}</span>${icon('chev',13)}</button>`;
+    }).join('');
+    const after = t.outgoing.length ? `<div class="kr-links">${t.outgoing.map(ref).join('')}</div>` : '';
+    return section('前置任务 · '+(t.waiting.length ? t.waiting.length+' 项未满足' : '均已满足'), before)
+      + section('后续任务 · '+t.outgoing.length, after);
   }
 
-  function row(label, value) {
-    return `<div class="trow"><small>${label}</small><span class="mono">${value}</span></div>`;
+  function evidence() {
+    const direction = t.direction || t.plan?.direction;
+    const origin = t.origin || t.plan?.origin;
+    const follow = t.discoveries || [];
+    const contribution = Object.hasOwn(TYPE,t.contribution) ? TYPE[t.contribution] : '';
+    const vote = Object.hasOwn(VOTE,t.decision) ? VOTE[t.decision] : '';
+    const heading = {rev:'交回结果 · 待验收',cancel:'取消原因',fail:'退回原因'}[kind(t)];
+    const result = [contribution,vote].filter(Boolean).join(' · ') || heading || '交付摘要';
+    let body = '';
+    if (origin) body += section('补查来源', ref(origin));
+    if (direction && direction !== t.name) body += note(zerg ? '探索方向' : '任务目标', direction);
+    if (t.summary && !(kind(t)==='fail' && t.failures.length)) body += note(result,t.summary);
+    else if (vote) body += note(contribution || '验收取舍',vote);
+    if (t.reason && t.reason !== t.summary) body += note('取舍依据',t.reason);
+    if (follow.length) body += section('引出的补查',`<div class="kr-links">${follow.map(ref).join('')}</div>`);
+    return body;
   }
 
-  function assessment(record) {
-    if (!record) return '';
-    const fields = [
-      ['目的', record.purpose && purposeLabel(record.purpose)],
-      ['方向', record.direction],
-      ['贡献', record.contribution && contributionLabel(record.contribution)],
-      ['取舍', record.decision && decisionLabel(record.decision)],
-      ['依据', record.reason]
-    ];
-    const rows = fields.filter(([, value]) => value)
-      .map(([label, value]) => `<dt>${label}</dt><dd>${esc(value)}</dd>`).join('');
-    return rows ? `<dl class="assessment">${rows}</dl>` : '';
+  function rounds() {
+    const runs = st.agent && worker ? worker.runs : t.runs;
+    const showAll = st.agent && worker;
+    const rows = runs.map((run,i) => {
+      const config = [run.model || '模型未知',run.effort].filter(Boolean).join(' · ');
+      const title = showAll ? run.task : run.agent;
+      const line = `${esc(title)} · ${clock(run.from)} → ${run.active?'当前':clock(run.until)} · ${esc(config)}`;
+      const row = showAll
+        ? `<button type="button" class="kr-dep" data-target="${esc(run.task)}">${statusDot(kind(run),14)}
+            <span>${esc(run.task)}</span><b>${esc(run.name)}</b><span>${clock(run.from)}</span></button>` : '';
+      const past = run.summary && (showAll ? run.task !== t.id : run !== last) && run.status !== 'fail'
+        ? `<p>${esc(status(run))} · ${esc(run.summary)}</p>` : '';
+      return row+`<div class="kr-trivia">第 ${i+1} 次 · ${line}${past}</div>`;
+    }).join('');
+    return section(showAll ? '同一代理的执行记录' : '执行回合', rows);
   }
 
-  if (!selected) {
-    return `<div class="meta">${ico('eye', 15)}本轮概览</div>
-      <h2 class="heading">${f.done} / ${f.total} 已验收</h2>
-      <div class="desc">${f.active} 位代理运行中 · ${f.returned} 项待验收</div>` +
-      group('任务', f.tasks) + group('代理', f.nodes);
+  function phases() {
+    const buckets = [['deps','等前置','wait'],['blocked','受阻','wait'],['dispatch','等派工','ready'],
+      ['work','执行','run'],['review','等验收','rev']];
+    const rows = buckets.filter(([key]) => t.timing[key]>0).map(([key,label,state]) =>
+      `<span style="${tone(state)}"><i></i>${label}<b>${duration(t.timing[key])}</b></span>`).join('');
+    if (!rows) return '';
+    return section('耗时分布',`<div class="kr-timebreak">${rows}</div>
+      <div class="kr-trivia">按登记后的状态变化累计，进行中的阶段计至当前回放位置。</div>`);
   }
 
-  const n = selected;
-  const owner = agent || agents.get(n.agent);
-  const configFor = run => [run?.model, run?.effort].filter(Boolean).map(esc).join(' · ');
-  const config = configFor(n.runs.at(-1));
-  let html = `<div class="sided"><span class="meta">${ico('eye', 15)}正在查看</span>
-    ${status(n.status, 'state')}</div><h2 class="heading">${agent ? '代理' : '任务'} ${esc(n.id)}</h2>
-    <div class="desc">${esc(n.name)}</div>`;
-  if (!agent && owner) html += link(owner, '执行代理');
-  if (config) html += `<div class="desc mono">${config}</div>`;
-  const current = agent ? n.runs.at(-1) : n;
-  html += assessment(current);
-  const result = current?.summary;
-  if (result) html += `<div class="result-note" style="${tone(n.status)}">
-    <b>${n.status==='fail'?'未通过原因':'结果摘要'}</b><p>${esc(result)}</p></div>`;
+  function eventRow(e, label, state) {
+    const text = `<i style="${tone(state)}"></i><span>${esc(label)}</span><time>${clock(e.ms)}</time>`;
+    if (!Number.isInteger(e.seq) || e.seq < 1 || e.seq > f.seq || !Number.isFinite(e.ms) || e.ms > f.ms) return '';
+    return `<button type="button" class="kr-hist" data-step="${e.seq}"
+      data-tooltip="定位 #${e.seq} · ${e.ms/1000} 秒">${text}</button>`;
+  }
 
-  if (n.runs.length) {
-    let tools = 0, messages = 0, checks = 0, elapsed = 0;
-    for (const r of n.runs) {
-      tools += r.tools;
-      messages += r.messages;
-      checks += r.checks;
-      elapsed += (r.active ? ms : r.until) - r.from;
-    }
-    const kind = {tool:'工具调用', message:'消息', check:'检查'}[n.lastKind];
-    html += `<div class="note"><div class="meta">${ico('clock', 14)}${kind || '最近更新'} · ${dur(n.lastMs)}</div>
-      工具 ${tools} · 消息 ${messages} · 检查 ${checks}</div>`;
-    html += `<div class="flow"><div class="sided"><h3>${agent ? '代理回合' : '执行记录'}</h3>
-      <small>累计 ${dur(elapsed)}</small></div>`;
-    n.runs.forEach((r, i) => {
-      const target = agent ? tasks.get(r.task) : agents.get(r.agent);
-      const label = agent ? (i ? '复用 ' + i : '首次') : '第 ' + (i + 1) + ' 次';
-      html += row(label, dur(r.from) + ' → ' + (r.active ? '当前' : dur(r.until)));
-      if (target) html += link(target, r.name, r.status);
-      if (i < n.runs.length - 1) {
-        if (configFor(r) && configFor(r) !== config) html += row('配置', configFor(r));
-        html += assessment(r);
-      }
-      if (r.summary && (i !== n.runs.length-1 || !result)) {
-        html += `<p class="past-result">${label} · ${labels[r.status]} · ${esc(r.summary)}</p>`;
-      }
-    });
-    html += '</div>';
+  const failures = [...t.failures].reverse().map(e =>
+    eventRow(e,e.agent || '执行人未知','fail')+`<div class="kr-summary">${esc(e.summary || '未记录原因')}</div>`).join('');
+  html += section('历史退回原因',failures);
+  if (st.agent) html += rounds();
+  if (st.view === 'time') html += phases();
+  html += zerg ? evidence()+dependencies() : dependencies()+evidence();
+  if (t.prev && !st.agent) {
+    html += `<div class="kr-prev">${icon('tree',14)} ${esc(t.agent)} 上一项 ${ref(t.prev)}</div>`;
   }
-  if (!agent) {
-    const before = n.deps.map(id => tasks.get(id)).filter(Boolean);
-    const passed = before.filter(t => t.status === 'ok').length;
-    html += group('前置任务', before, `${passed} / ${before.length} 已验收`);
-    html += group('下游任务', f.tasks.filter(t => t.deps.includes(n.id)));
+  if (!st.agent) html += rounds();
+  if (st.view !== 'time') html += phases();
+  const counts = [['tools',st.manual?'已上报调用':'工具调用'],['checks','检查'],['messages','进展更新']].map(([key,label]) => {
+    const n = t.runs.reduce((sum,run) => sum+run[key],0);
+    return n ? n+' 次'+label : '';
+  }).filter(Boolean);
+  if (counts.length) {
+    const update = t.history.findLast(e => e.type === 'activity');
+    html += `<div class="kr-trivia">${counts.join(' · ')}</div>`;
+    if (update) html += eventRow(update,'最近活动 · '+hours(update),'run');
   }
-  return html;
+  const states = {plan:'ready',start:'run',return:'rev',accept:'ok',fail:'fail',cancel:'cancel',ready:'ready',block:'wait'};
+  const lines = t.history.map(e => {
+    const state = states[e.type];
+    if (e.type === 'fail' || !Object.hasOwn(states,e.type)) return '';
+    const label = {plan:'主代理登记',return:'交回待验收',accept:'主代理验收',start:e.agent+' 开始执行'}[e.type];
+    return eventRow(e,label || hours(e),state);
+  }).join('');
+  return html + section('任务记录',lines && `<div class="kr-history">${lines}</div>`);
 }

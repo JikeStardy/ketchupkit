@@ -164,7 +164,8 @@ def inspect(target, receipt, action, *, quiet=False):
         if not (SOURCE / name / "SKILL.md").is_file():
             raise ValueError(f"Incomplete package: missing {name}/SKILL.md")
     for item in ("references/coordination.md", "references/dashboard.md",
-                 "scripts/dashboard.py", "assets/shell.html"):
+                 "scripts/dashboard.py", "scripts/render.py", "scripts/ledger.py",
+                 "scripts/codex_feed.py", "assets/shell.html"):
         if not (SOURCE / "swarm" / item).is_file():
             raise ValueError(f"Incomplete package: missing {item}")
     want = {name: digest(SOURCE / name) for name in PAIR}

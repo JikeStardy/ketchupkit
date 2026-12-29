@@ -1,0 +1,79 @@
+#sz-title{font-size:15px;font-weight:580;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+#sz-source{font-weight:500;font-size:12px;color:var(--muted)}
+#sz-source i{width:7px;height:7px;background:currentColor;border-radius:50%}
+#sz-source.streaming{color:var(--ok)}
+#sz-stage,#sz-alert,#sz-outcome,#sz-retention{
+  display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;color:var(--ink2);
+  font-size:12px;overflow-wrap:anywhere;padding:9px var(--gutter);border-bottom:1px solid var(--rule)
+}
+#sz-alert{background:color-mix(in srgb,var(--wait) 7%,var(--paper));color:var(--wait)}
+#sz-stage{color:var(--muted);background:var(--stage)}
+#sz-stage b,#sz-until{display:inline-flex;align-items:center;gap:6px}
+#sz-stage b{color:var(--brand)}
+#sz-outcome b{color:var(--ink);margin-right:6px}
+#sz-retention{justify-content:space-between;padding:9px 0 0;border:0;color:var(--muted);font-size:11.5px}
+#sz-countdown{font-family:var(--mono)}
+#sz[data-phase=closed],#sz[data-phase=expired]{height:60svh}
+#sz-tally svg:nth-of-type(2){margin-left:10px}
+#sz .kr-tally #sz-stats{margin-left:auto;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@container relay (max-width:720px){#sz .kr-tally #sz-stats{display:none}}
+#sz #sz-options{margin-left:auto;gap:3px;flex:none;max-width:100px}
+#sz-options select{padding:5px 18px 5px 4px;width:100%}
+#sz-options span{position:absolute;right:2px}
+#sz-options:hover,#sz .kr-index{background:var(--subtle);border-radius:6px}
+#sz .kr-index{padding:3px 5px;gap:2px;flex:none}
+#sz-index{width:50px;font:11.5px var(--mono);cursor:text}
+#sz-event{flex:1}
+#sz .kr-action,#sz .kr-head b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sz .kr-context button,#sz-more{color:var(--brand);padding:4px}
+#sz-map{overflow-anchor:none}
+#sz .kr-list{padding:12px var(--gutter);display:grid;gap:5px}
+#sz .kr-list .kr-node{flex-wrap:wrap;gap:5px 10px;padding:9px 12px}
+#sz .kr-batch{font-size:11px;color:var(--muted)}
+#sz .kr-list b{flex:1 1 104px;font-weight:550}
+#sz .kr-list .kr-mobiledeps{display:block;color:var(--muted);overflow-wrap:anywhere}
+#sz .kr-small .kr-status,#sz .kr-small .kr-vote,#sz .kr-list .kr-mobiledeps{font-size:11.5px}
+#sz .kr-small{flex-wrap:wrap;overflow-wrap:anywhere}
+#sz .kr-small .kr-vote{font-weight:500}
+#sz .kr-preview,#sz .kr-state p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#sz .kr-head b{flex:1}
+#sz .kr-node .kr-status{overflow-wrap:anywhere}
+#sz .kr-timechart:is([data-lanes="2"],[data-lanes="3"]){display:flex;flex-direction:column;justify-content:center}
+#sz .kr-map .kr-timechart:has(.kr-shelf){padding-block:18px}
+#sz .key-time:not(.rev){background:linear-gradient(to right,var(--ok) 55%,var(--run) 55%);width:14px}
+@container relay (max-width:1000px){
+  #sz .kr-timechart{--who:60px;--names:77px}
+  #sz .kr-ids button{padding:4px 3px}
+}
+@container relay (max-width:589px){
+  #sz .kr-edges .kr-hint{display:none}
+  #sz .kr-timechart{--names:51px;--who:51px;padding-block:16px}
+  #sz .kr-lanes .kr-lane{min-height:46px}
+  #sz .kr-top{flex-wrap:nowrap;gap:10px;padding-block:6px}
+  #sz-title{font-size:13px}
+  #sz .kr-modes{font-size:14px}
+  #sz .kr-pair{gap:5px}
+  #sz .kr-pair b{font-size:12px}
+  #sz .kr-pair .kr-status,#sz .kr-pair .kr-vote{font-size:11px}
+  #sz .kr-single .kr-choice{padding:9px;gap:5px}
+  #sz .kr-single .kr-stack{gap:7px}
+  #sz .kr-single .kr-preview{font-size:11.5px;-webkit-line-clamp:1}
+  #sz .kr-meta .kr-vote{font-size:10px}
+  #sz .kr-aside-in{height:220px}
+  #sz .kr-tally{gap:7px;font-size:11px}
+  #sz-tally svg:nth-of-type(2){margin-left:2px}
+  #sz-options{max-width:72px}
+  #sz-stage,#sz-alert,#sz-outcome{padding-block:6px;gap:3px 10px;font-size:11.5px}
+  #sz .kr-list .kr-node{gap:5px;padding:7px}
+  #sz .kr-list .kr-mobiledeps{flex-basis:100%}
+  #sz .kr-tally:has(#sz-more:not([hidden])) #sz-tally svg{display:none}
+  #sz .kr-tally:has(#sz-more:not([hidden])) #sz-peak{display:none}
+}
+@container relay (max-width:409px){
+  #sz .kr-tally svg,#sz .kr-pair .kr-ident{display:none}
+  #sz .kr-tally button,#sz .kr-tally>span{font-size:11px}
+  #sz .kr-pair .kr-avatar{font-size:10px}
+  #sz .kr-time{font-size:11px}
+  #sz .kr-edges{flex-wrap:wrap;justify-content:flex-end;gap:3px}
+  #sz .kr-source{font-size:11px}
+}

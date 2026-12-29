@@ -21,13 +21,26 @@ import time
 
 sys.dont_write_bytecode = True
 from codex_feed import Feed, READ_ERRORS
-from ledger import Ledger, Invalid, require, label
+from ledger import Ledger, Invalid, require, label, public_text
 from render import render
 
 SCRIPT = str(Path(__file__).resolve())
 RUN = re.compile(r"[a-f0-9]{24}")
 LIMIT = 1024 * 1024
 DEFAULT_KEEP = 30 * 60
+
+
+def review_fields(value):
+    limits = {"conclusion": 160, "revisit": 120}
+    require(isinstance(value, dict) and value and value.keys() <= limits.keys(),
+            "expected conclusion or revisit")
+    return {key: public_text(text, limits[key]) for key, text in value.items()}
+
+
+def unique_fields(pairs):
+    fields = dict(pairs)
+    require(len(fields) == len(pairs), "duplicate review field")
+    return fields
 
 
 def duration(raw):
@@ -256,7 +269,7 @@ class Board:
                     seq=len(self.book.events), active=len(self.book.active),
                     tasks={k: v["state"] for k, v in self.book.tasks.items()})
 
-    def seal(self, reason):
+    def seal(self, reason, review=None):
         # Single writer, called with self.lock held. Keep the original route,
         # freeze playback time once and discard private worker/feed references.
         if self.frozen:
@@ -275,7 +288,7 @@ class Board:
         self.final_info = self.info()
         self.final_info.update(fields, closed=False,
                                expiresLocal=time.strftime("%Y-%m-%d %H:%M:%S %z", time.localtime(expires / 1000)))
-        self.frozen = {**self.live_state(), **fields}
+        self.frozen = {**self.live_state(), **fields, **(review or {})}
         self.feed = self.book = None
         return self.final_info
 
@@ -291,12 +304,15 @@ class Board:
                 result = dict(closed=True, reason=data["reason"])
             elif cmd == "seal":
                 with self.lock:
-                    result = self.seal(data["reason"])
+                    review = review_fields(data["review"]) if "review" in data else None
+                    result = self.seal(data["reason"], review)
             elif cmd == "emit":
                 with self.lock:
                     require(not self.frozen, "replay is read-only")
                     self.book.batch(data["data"])
                 result = dict(updated=True, seq=len(self.book.events))
+            elif cmd == "capabilities":
+                result = dict(review=True)
             elif cmd == "status":
                 result = self.info()
             else:
@@ -413,12 +429,17 @@ def main():
         sub = commands.add_parser(verb)
         sub.add_argument("run")
         if verb == "seal":
+            sub.add_argument("--review", choices=("-",), help="read public replay summary as JSON from stdin")
             sub.add_argument("--reason", choices=("complete", "failed"), default="complete")
         if verb == "finish":
             sub.add_argument("--reason", choices=("complete", "failed", "cancelled"), default="complete")
     args = vars(parser.parse_args())
     cmd = args["cmd"]
-    if cmd == "emit" or args.get("plan"):
+    if cmd == "seal" and args.pop("review"):
+        raw = sys.stdin.buffer.read(LIMIT // 2 + 1)
+        require(len(raw) <= LIMIT // 2, "input too large")
+        args["review"] = review_fields(json.loads(raw, object_pairs_hook=unique_fields))
+    elif cmd == "emit" or args.get("plan"):
         raw = sys.stdin.buffer.read(LIMIT + 1)
         require(len(raw) <= LIMIT // 2, "input too large")
         args["data" if cmd == "emit" else "plan"] = json.loads(raw)
@@ -430,6 +451,10 @@ def main():
     require(RUN.fullmatch(run), "invalid run")
     os.close(private_cwd())
     try:
+        if "review" in args:
+            capabilities = control(run, {"cmd": "capabilities"})
+            if capabilities.get("review") is not True:
+                return dict(error="this dashboard does not support --review; retry without it to seal without a summary")
         reply = control(run, args)
     except (FileNotFoundError, ConnectionError, Invalid):
         if cmd != "finish":

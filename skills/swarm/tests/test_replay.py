@@ -48,6 +48,32 @@ class Replay(fixture.CodexTest):
             dict(type="return", task="T01"),
             dict(type=outcome, task="T01", summary="两次读数一致" if outcome=="accept" else "存在差异")])
 
+    def test_stage_across_idle_gap_and_reused_worker(self):
+        self.begin(manual=False)
+        worker, first, later = fixture.uid(), fixture.uid(), fixture.uid()
+        self.thread(worker, "/root/check", first, self.parent)
+        self.expect("start")
+        self.event(worker, "task_complete", first)
+        self.expect("return")
+        phase = dict(type="stage", name="集成", reason="合并公共接口", next="兼容性测试就绪")
+        self.cli("emit", self.run_id, data=[dict(task="T01", type="accept"), phase])
+        info = self.cli("status", self.run_id)
+        self.assertEqual((info["phase"], info["active"], info["tasks"]), ("live", 0, {"T01": "accept"}))
+        # A new result made work possible after the original queue was empty.
+        self.cli("emit", self.run_id, data=[dict(type="stage", name="兼容性验证"),
+                 dict(type="plan", task="T02", agent="check", deps=["T01"])])
+        self.event(worker, "task_started", later)
+        self.expect("start", 2)
+        self.event(worker, "task_complete", later)
+        self.expect("return", 2)
+        self.cli("emit", self.run_id, data=dict(type="accept", task="T02"))
+        self.assertEqual(self.cli("seal", self.run_id)["phase"], "replay")
+        records = self.state()["events"]
+        self.assertEqual([e["name"] for e in records if e["type"] == "stage"], ["集成", "兼容性验证"])
+        self.assertEqual([(e["task"], e["agent"]) for e in records if e["type"] == "start"],
+                         [("T01", "A01"), ("T02", "A01")])
+        self.rejected("emit", self.run_id, data=phase)
+
     def test_sealed_parent_complete_and_new_turn(self):
         start = self.begin(manual=False, mode="swarm")
         self.assertEqual(start["keepSeconds"], 1800)

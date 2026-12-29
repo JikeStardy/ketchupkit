@@ -68,6 +68,7 @@ class Ledger:
         self.agents = {}
         self.active = {}
         self.events = []
+        self.stage_count = 0
         self.limited = False
         self.plan(plan)
         self.scoped = bool(self.tasks) and all(t["owner"] for t in self.tasks.values())
@@ -77,16 +78,18 @@ class Ledger:
 
     def record(self, action, tid, worker=None, **fields):
         self.touched = time.monotonic()
+        if tid is not None:
+            fields["task"] = tid
         if worker:
             fields["agent"] = self.agents[worker]
         self.events.append(dict(seq=len(self.events) + 1, ms=self.now(),
-                                type=action, task=tid, **fields))
+                                type=action, **fields))
 
     def plan(self, rows):
         require(isinstance(rows, list) and len(rows) + len(self.tasks) <= 2000,
                 "expected a list of up to 2000 tasks")
         for row in rows:
-            require(isinstance(row, dict) and not set(row) - {"id", "name", "deps", "agent", "purpose", "direction"})
+            require(isinstance(row, dict) and not set(row) - {"id", "name", "deps", "origin", "agent", "purpose", "direction"})
             tid = task_id(row.get("id"))
             require(tid not in self.tasks, "duplicate task")
             deps = row.get("deps", [])
@@ -95,6 +98,10 @@ class Ledger:
             require(len(set(deps)) == len(deps), "duplicate dependency")
             owner = agent_key(row["agent"]) if "agent" in row else ""
             fields = {}
+            if "origin" in row:
+                origin = task_id(row["origin"])
+                require(origin in self.tasks, "origin must name a previously registered task")
+                fields["origin"] = origin
             if "purpose" in row:
                 require(row["purpose"] in PURPOSES, "invalid purpose")
                 fields["purpose"] = row["purpose"]
@@ -121,16 +128,37 @@ class Ledger:
             draft.apply(row)
         self.__dict__.update(draft.__dict__)
 
-    def choose(self, worker):
+    def choose(self, worker, native=False):
+        blocked = None
         for owner in (worker, ""):
             for key, task in self.tasks.items():
                 if task["owner"] == owner and task["state"] in ("plan", "ready"):
-                    return key
+                    if all(self.tasks[d]["state"] == "accept" for d in task["deps"]):
+                        return key
+                    blocked = blocked or key
+            if native and owner and blocked:
+                return blocked
+        require(native or not blocked, "prerequisites not accepted")
         return None
 
     def apply(self, row, native=False):
         require(isinstance(row, dict))
         action = row.get("type")
+        if action == "stage":
+            require(not native and set(row) in ({"type", "name"}, {"type", "name", "reason", "next"}),
+                    "expected coordinator stage with optional reason and next together")
+            fields = {"name": public_text(row["name"], 32)}
+            if "reason" in row:
+                fields.update(reason=public_text(row["reason"], 80),
+                              next=public_text(row["next"], 80))
+            last = self.events[-1] if self.events else {}
+            if last.get("type") == "stage" and all(
+                    last.get(key) == fields.get(key) for key in ("name", "reason", "next")):
+                return
+            require(self.stage_count < 2000, "stage limit of 2000 reached, retry without stage events")
+            self.record(action, None, **fields)
+            self.stage_count += 1
+            return
         if action == "plan":
             require("id" not in row and not native, "expected coordinator task id")
             self.plan([{**{k: v for k, v in row.items() if k not in ("task", "type")},
@@ -153,7 +181,7 @@ class Ledger:
         tid = task_id(row["task"]) if "task" in row else self.active.get(worker)
         if action == "start":
             require(worker, "start needs agent")
-            tid = tid or self.choose(worker)
+            tid = tid or self.choose(worker, native)
             if not tid:
                 n = len(self.tasks) + 1
                 while f"T{n:02}" in self.tasks:
@@ -194,7 +222,7 @@ class Ledger:
             require(state == "start", "inactive task")
             kind = row.get("kind", "check")
             require(kind in ("tool", "message", "check"))
-            if len(self.events) < 20000:
+            if len(self.events) - self.stage_count < 20000:
                 self.record(action, tid, worker, kind=kind)
             else:
                 self.limited = True

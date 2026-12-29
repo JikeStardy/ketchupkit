@@ -3,8 +3,39 @@ function buildFrame(events, ms) {
   const tasks = new Map();
   const states = {return:'rev', accept:'ok', fail:'fail', cancel:'fail', block:'wait', ready:'ready'};
   const counters = {tool:'tools', message:'messages', check:'checks'};
+  const dependents = new Map();
+  const pending = new Map();
+  const buckets = {ready:'dispatch', run:'work', rev:'review'};
+  let stage = null;
   let active = 0;
   let peak = 0, peakSeq = 0;
+
+  function accrue(item, at) {
+    const bucket = buckets[item.status];
+    if (bucket) item.timing[bucket] += at - item.since;
+    if (item.status === 'wait') {
+      item.timing[item.blocked ? 'blocked' : 'deps'] += at - item.since;
+    }
+  }
+
+  function transition(item, status, at, blocked = false) {
+    if (status === 'ready' && pending.get(item.id)) status = 'wait';
+    if (item.status === status && item.blocked === blocked) return;
+    accrue(item, at);
+    const wasAccepted = item.status === 'ok';
+    item.status = status;
+    item.blocked = blocked;
+    item.since = at;
+    if (wasAccepted === (status === 'ok')) return;
+
+    // Only acceptance changes can release or requeue dependent tasks.
+    for (const next of dependents.get(item.id) || []) {
+      pending.set(next.id, pending.get(next.id) + (wasAccepted ? 1 : -1));
+      if (next.status === 'ready' || (next.status === 'wait' && !next.blocked)) {
+        transition(next, 'ready', at);
+      }
+    }
+  }
 
   function copyPlan(source, target) {
     if (source.purpose) target.purpose = source.purpose;
@@ -32,11 +63,25 @@ function buildFrame(events, ms) {
   for (const event of events) {
     const {type, task, agent, ms:at} = event;
     if (at > ms) continue;
+    if (type === 'stage') {
+      stage = event;
+      continue;
+    }
+    if (type === 'start' && stage?.reason) stage = {name:stage.name, seq:stage.seq};
     if (type === 'plan') {
       const planned = {
         id:task, name:event.name || task, deps:event.deps || [], agent:agent || '',
-        runs:[], status:'ready', lastMs:at, lastKind:type
+        runs:[], failures:[], timing:{deps:0, dispatch:0, work:0, review:0, blocked:0},
+        since:at, blocked:false, status:'ready', lastMs:at, lastKind:type
       };
+      let missing = 0;
+      for (const id of planned.deps) {
+        if (!dependents.has(id)) dependents.set(id, []);
+        dependents.get(id).push(planned);
+        if (tasks.get(id)?.status !== 'ok') missing++;
+      }
+      pending.set(task, missing);
+      if (missing) planned.status = 'wait';
       copyPlan(event, planned);
       tasks.set(task, planned);
       continue;
@@ -56,17 +101,17 @@ function buildFrame(events, ms) {
       if (previous?.active) {
         stop(previous, at);
         previous.status = 'idle';
-        tasks.get(previous.task).status = 'ready';
+        transition(tasks.get(previous.task), 'ready', at);
       }
       item.agent = agent;
       item.name = event.name || item.name;
-      item.status = 'run';
+      transition(item, 'run', at);
       delete item.summary;
       clearReview(item);
       item.cancelled = false;
       worker.task = item.id;
-      worker.model = event.model || worker.model;
-      worker.effort = event.effort || worker.effort;
+      worker.model = event.model || '';
+      worker.effort = event.effort || '';
       run = {
         task:item.id, name:item.name, agent, from:at, until:ms, active:true,
         model:worker.model, effort:worker.effort,
@@ -86,6 +131,9 @@ function buildFrame(events, ms) {
       if (counter) run[counter]++;
     } else if (type === 'summary') {
       if (event.summary && ['ok','fail'].includes(item.status)) {
+        if (item.status === 'fail' && !item.cancelled && item.failures.length) {
+          item.failures.at(-1).summary = event.summary;
+        }
         item.summary = event.summary;
         if (run) run.summary = event.summary;
       }
@@ -93,7 +141,12 @@ function buildFrame(events, ms) {
     } else {
       if (type === 'block' && run?.active) run.status = 'wait';
       stop(run, at);
-      item.status = states[type];
+      transition(item, states[type], at, type === 'block');
+      if (type === 'fail') {
+        item.failures.push({
+          seq:event.seq, ms:at, agent:agent || run?.agent || item.agent, summary:event.summary || ''
+        });
+      }
       item.cancelled = type === 'cancel';
       if (event.summary) {
         item.summary = event.summary;
@@ -139,11 +192,9 @@ function buildFrame(events, ms) {
   let done = 0;
   let returned = 0;
   for (const item of tasks.values()) {
-    if (item.status === 'ready' && item.deps.some(id => tasks.get(id)?.status !== 'ok')) {
-      item.status = 'wait';
-    }
+    accrue(item, ms);
     if (item.status === 'ok') done++;
     if (item.status === 'rev') returned++;
   }
-  return {nodes, tasks:[...tasks.values()], kind:'turn', active, done, total:tasks.size, returned, peak, peakSeq};
+  return {nodes, stage, tasks:[...tasks.values()], kind:'turn', active, done, total:tasks.size, returned, peak, peakSeq};
 }

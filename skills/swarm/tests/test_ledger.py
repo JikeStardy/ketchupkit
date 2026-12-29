@@ -34,6 +34,23 @@ class CheckLedger(unittest.TestCase):
         self.reject(event("accept", "T02"))
         self.emit([event("accept", "T01"), event("accept", "T02")])
 
+    def test_auto_assignment_prefers_ready_tasks(self):
+        for owner in ("", "bob"):
+            with self.subTest(owner=owner):
+                fields = dict(agent=owner) if owner else {}
+                book = Ledger([dict(id="T01", deps=["T02"], **fields), dict(id="T02", **fields)])
+                self.assertEqual(book.apply(dict(type="start", agent="bob"), native=True), "T02")
+
+    def test_blocked_auto_assignment(self):
+        self.emit(event("start", "T01", "sam"))
+        self.reject(dict(type="start", agent="bob"))
+        self.assertEqual(self.log.apply(dict(type="start", agent="bob"), native=True), "T03")
+        self.assertEqual(self.log.tasks["T02"]["state"], "plan")
+
+    def test_native_owner_can_start_early(self):
+        book = Ledger([dict(id="T01"), dict(id="T02", agent="bob", deps=["T01"])])
+        self.assertEqual(book.apply(dict(type="start", agent="bob"), native=True), "T02")
+
     def test_reuse(self):
         self.emit([event("start", "T01", "sam"), event("return", "T01"),
                    dict(type="plan", task="T03", name="补充"),

@@ -5,8 +5,8 @@ import re
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
-STYLES = ("base", "graph", "orbit", "rounds", "inspector", "live", "decisions")
-SCRIPTS = ("icons", "frame", "graph", "orbit", "rounds", "decisions", "inspector", "live")
+STYLES = ("base", "graph", "rounds", "inspector", "live", "responsive", "overview")
+SCRIPTS = ("icons", "frame", "flow", "overview", "graph", "rounds", "inspector", "live")
 
 
 def _bundle(names, extension):

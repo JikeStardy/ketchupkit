@@ -1,51 +1,51 @@
-const ico = (() => {
-  const paths = new Map(Object.entries({
-    decisions: 'M3 5h5m-5 7h5m-5 7h5M8 5l6 7-6 7M14 12h7m-3-3 3 3-3 3',
-    dag: 'M9 3h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z M12 8v4M5 16v-4h14v4',
-    ring: 'M12 3a9 9 0 1 0 9 9h-5a4 4 0 1 1-4-4z M16 3.9a9 9 0 0 1 4.1 4.1',
-    turns: 'M3 5h10v3H3z M11 11h10v3H11z M5 17h12v3H5z',
-    trace: 'M5 3v18 M5 7h5l3-3h7 M5 16h5l3 3h7 M9 11h8',
-    moon: 'M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z',
-    sun: 'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0 M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
-    auto: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 3v18M15 7v10M18 9v6',
-    play: 'M6 4l14 8-14 8z',
-    pause: 'M5 4h4v16H5z M15 4h4v16h-4z',
-    prev: 'M4 5v14 M19 5L8 12l11 7z',
-    next: 'M20 5v14 M5 5l11 7-11 7z',
-    chev: 'M9 5l7 7-7 7',
-    down: 'M5 9l7 7 7-7',
-    back: 'M20 12H4l7-7M4 12l7 7',
-    arrow: 'M4 12h16l-7-7m7 7-7 7',
-    watch: 'M3 5h18v13H3z M8 21h8M12 18v3 M6 12h3l2-4 3 7 2-3h2',
-    clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M12 7v5l4 2',
-    ok: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M7.5 12l3 3 6-6',
-    run: 'M13 2L4 14h7l-1 8 10-13h-8z',
-    rev: 'M16 10a6.5 6.5 0 1 1-13 0 6.5 6.5 0 1 1 13 0 M14 15l7 6 M7 10l2 2 3-4',
-    ready: 'M4 4l9 8-9 8z M14 5l7 7-7 7',
-    wait: 'M5 3h14M5 21h14 M7 3v3q0 3 5 6-5 3-5 6v3 M17 3v3q0 3-5 6 5 3 5 6v3',
-    cancel: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M6 6l12 12',
-    fail: 'M8 3h8l5 5v8l-5 5H8l-5-5V8z M9 9l6 6m0-6-6 6',
-    idle: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M10 9v6m4-6v6',
-    none: 'M4 12h16',
-    agent: 'M4 7h16v13H4z M12 7V3m-2 0h4 M8 12v1m8-1v1 M10 16h4 M2 11v5m20-5v5',
-    bug: 'M6 8h12v7a6 6 0 0 1-12 0z M9 8V6a3 3 0 0 1 6 0v2 M6 10L3 7m3 7H2m5 4-4 3 M18 10l3-3m-3 7h4m-5 4 4 3 M12 13v7',
-    locate: 'M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0 M12 2v5m0 10v5M2 12h5m10 0h5',
-    db: 'M4 6a8 3 0 1 1 16 0 8 3 0 1 1-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0',
-    lab: 'M8 3h8 M10 3v7L4 19q-1 2 2 2h12q3 0 2-2l-6-9V3 M8 14h8',
-    code: 'M7 6l-5 6 5 6M17 6l5 6-5 6M14 3l-4 18',
-    compare: 'M3 8h18l-5-5M21 16H3l5 5',
-    shield: 'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6',
-    merge: 'M5 20v-3q0-4 7-6t7-6 M19 20v-3q0-2-3-4 M19 5V3m-5 5 5-5 3 6',
-    close: 'M5 5l14 14M5 19L19 5',
-    warning: 'M12 3L2 21h20z M12 9v5m0 3v.3',
-    repeat: 'M3 12V8q0-2 2-2h15l-4-4m4 4-4 4 M21 12v4q0 2-2 2H4l4 4m-4-4 4-4',
-    history: 'M3 5v5h5 M3 10a9 9 0 1 1 1 7 M12 7v5l4 2',
-    grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
-    eye: 'M2 12Q12-3 22 12 12 27 2 12Z M15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0',
-    expand: 'M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6'
-  }));
-  return (name, size = 16) => {
-    const side = Number.isFinite(size) && size > 0 ? size : 16;
-    return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="${side}" height="${side}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="${paths.get(name) || paths.get('none')}"/></svg>`;
-  };
-})();
+const modeNames={swarm:'Swarm',zerg:'Zerg'};
+const STATE={ok:'已验收',run:'执行中',rev:'待验收',ready:'待派工',wait:'等前置',fail:'已退回',cancel:'已中断',idle:'已结束'};
+const VOTE={adopted:'已采纳',merged:'已合并',reserved:'保留备选',rejected:'未采纳'};
+const TYPE={evidence:'证据',alternative:'替代方案',counterexample:'反例',verification:'复核',delivery:'交付',gap:'缺口',duplicate:'重复'};
+const ACTION={plan:'登记',start:'开始执行',activity:'更新进展',stage:'阶段切换',tool:'调用工具',message:'更新进展',check:'完成检查',return:'交回',accept:'完成验收',fail:'验收退回',cancel:'执行中断',ready:'重新就绪',block:'暂缓',summary:'补充摘要'};
+const idnum=x=>Number(String(x).slice(1))||0;
+const clock=m=>[Math.floor(m/60000),Math.floor(m/1000)%60].map(n=>String(n).padStart(2,'0')).join(':');
+const duration=m=>m<1000?Math.round(m)+' 毫秒':m<60000?(m/1000).toFixed(1).replace(/\.0$/,'')+' 秒':Math.floor(m/60000)+' 分 '+Math.floor(m/1000%60)+' 秒';
+const kind=t=>t.cancelled?'cancel':t.status;
+const status=t=>t.status==='ready'&&t.runs?.length?'待重派':t.blocked?'受阻':STATE[kind(t)];
+const hours=e=>ACTION[e?.type==='activity'?e.kind:e?.type] || '更新进展';
+const count=(a,test)=>a.reduce((n,x)=>n+Number(test(x)),0);
+const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const icoShapes={
+ swarm:'<path fill="currentColor" stroke="none" d="M12 1 22 6.7 12 12.4 2 6.7zM1.5 9 10.8 14.5V23l-9.3-5.4zm21 0v8.6L13.2 23v-8.5z"/>',
+ zerg:'<path fill="currentColor" stroke="none" d="m1 4 10 4 1.1 5.5L5 10zm22 0-4 6-7 3.5L13 8zM4 13l7 3 1 6zm16 0-8 9 1-6zM9.5 2 12 0l2.5 2L12 6Z"/>',
+ down:'<path d="m6 9 6 6 6-6"/>',chev:'<path d="m9 6 6 6-6 6"/>',
+ flow:'<rect x="2.5" y="9" width="6" height="6" rx="1.5"/><path d="M9 12h3m0-6v12m0-12h4m-4 12h4"/><rect x="16" y="3" width="6" height="6" rx="1.4"/><rect x="16" y="15" width="6" height="6" rx="1.4"/>',
+ rows:'<path d="M3 3v18M7 6h7m-3 6h10M7 18h10" stroke-width="2.5"/>',
+ moon:'<path d="M20.9 14A9 9 0 0 1 10 3.1a9 9 0 1 0 10.9 10.9Z"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4m0-15.6-1.4 1.4M5.6 18.4l-1.4 1.4"/>',
+ auto:'<rect x="3" y="4" height="13" width="18" rx="2"/><path d="M8 21h8m-4-4v4"/>',
+ flag:'<path d="M5 22V4c6-5 8 4 15-1v11c-7 5-9-4-15 1"/>',
+ ok:'<circle cx="12" cy="12" r="9.2" fill="currentColor" stroke="none"/><path d="m7.8 12.3 2.9 2.9 5.9-6.3" stroke="var(--badge-ink)" stroke-width="2.4"/>',
+ ready:'<circle cx="12" cy="12" r="8.6" stroke-dasharray="3 3" stroke-width="2"/>',
+ rev:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.8 2.3"/>',
+ wait:'<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>',
+ run:'<circle cx="12" cy="12" r="8.7" opacity=".28" stroke-width="2.7"/><path stroke-width="2.7" d="M12 3.3a8.7 8.7 0 0 1 8.7 8.7"/><circle cx="12" cy="12" r="3.1" stroke="none" fill="currentColor"/>',
+ cancel:'<circle cx="12" cy="12" r="9"/><path d="M6 18 18 6"/>',
+ fail:'<circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 3h.01" stroke-width="2.3"/>',
+ retry:'<path d="M3 5v6h6M3.5 11a8.7 8.7 0 1 1 1.8 7"/>',
+ prev:'<path fill="currentColor" stroke="none" d="M19 5.3v13.4a.8.8 0 0 1-1.3.7L7.4 12.7a.8.8 0 0 1 0-1.4l10.3-6.7a.8.8 0 0 1 1.3.7Z"/><path d="M5 5v14" stroke-width="2.3"/>',
+ next:'<path fill="currentColor" stroke="none" d="M5 5.3v13.4a.8.8 0 0 0 1.3.7l10.3-6.7a.8.8 0 0 0 0-1.4L6.3 4.6a.8.8 0 0 0-1.3.7Z"/><path d="M19 5v14" stroke-width="2.3"/>',
+ play:'<path d="M6.2 4.6c0-1.3.9-1.9 2.1-1.2l12 7.5c1 .6 1 1.6 0 2.2l-12 7.5c-1.2.8-2.1.1-2.1-1.2z" fill="currentColor" stroke="none"/>',
+ pause:'<path stroke-width="4.4" d="M8 5v14m8-14v14"/>',
+ agent:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+ branch:'<circle cx="5" cy="5" r="2.7"/><circle cx="19" cy="7" r="2.7"/><circle cx="5" cy="19" r="2.7"/><path d="M5 8v8m14-6c0 4-2 5-7 5s-7 1-7 1"/>',
+ undo:'<path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 6 6v2"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3.3h.01"/>',
+ pin:'<path d="m15 3 6 6-4 1-5 6-4-4 6-5 1-4Zm-5 11-7 7m4-10 6 6"/>',
+ cross:'<path d="M6 6l12 12M6 18 18 6"/>',
+ peak:'<path d="M2 14h5l4-10 4 16 3-8h4"/>',
+ tree:'<path d="M3 6h13m-4-4 4 4-4 4M21 18H8m4-4-4 4 4 4"/>',
+ help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 5 2l-2 1.8v.7m0 3h.01"/>'
+};
+const icon=(k,d=16)=>`<svg aria-hidden="true" width="${d}" height="${d}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${icoShapes[k]||''}</svg>`;
+const tone=k=>'--tone:var(--'+k+')';
+const statusDot=(k,size=16)=>`<span class="kr-glyph ${k}" style="${tone(k)}">${icon(k,size)}</span>`;
+const tag=(k,text)=>`<span class="kr-tag" style="${tone(k)}">${esc(text)}</span>`;
+const person=a=>a?`<span class="kr-avatar"><i class="kr-ident" style="--i:${(idnum(a)*59+156)%360}"></i>${esc(a)}</span>`:'';
+const taskRef=(id,name)=>`<button type="button" class="kr-ref" data-target="${esc(id)}">${esc(id)} ${esc(name)}</button>`;
