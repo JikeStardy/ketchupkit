@@ -1,0 +1,135 @@
+slug	name	category	page	traits	offline
+1win	1win	媒体科技	游戏大厅	深色 绿色按钮 密集横排	original
+airbnb	Airbnb	消费零售	预订平台	浅色 白底 大幅留白 摄影主导	original
+airtable	Airtable	设计创意	产品介绍页	浅色 白底 整幅色卡 黑色胶囊按钮	original
+algolia	Algolia	云与数据	营销页	深蓝浅灰分区 紧排标题 蓝色渐变按钮	guide
+aljazeera	Al Jazeera	媒体科技	新闻页	浅色 白底 密集标题 橙色栏目条	original
+anthropic	Anthropic	AI	研究机构站	暖象牙底 衬线混排 彩色拼贴	guide
+apple	Apple	媒体科技	产品展示页	明暗交替 满幅产品照 蓝色链接	original
+arc	Arc	协作办公	历史告别页	手写签名 波浪纸边 衬线标题	guide
+basecamp	Basecamp	协作办公	营销页	淡彩底 白纸叠影 黄色荧光标记	guide
+binance	Binance	金融支付	交易页	浅色 浅底 黄色主按钮 灰蓝细线	original
+bitbucket	Bitbucket	开发工具	营销页	浅色 白底 斜切色带 细框截图	guide
+bmw	BMW	汽车	品牌首页	浅色 乳白底 深蓝首屏 车型网格	original
+bmw-m	BMW M	汽车	营销页	深色 近黑底 满幅赛车照 三色条纹	original
+bugatti	Bugatti	汽车	营销页	深色 黑底 满幅汽车照 宽字距大写	original
+cal	Cal.com	协作办公	产品首页	大幅留白 圆角卡片 界面局部图	original
+character	Character.AI	AI	注册页	浅色 浅灰底 淡化视频 白色圆角卡	guide
+chase	Chase	金融支付	首页风格演绎	蓝色通栏 绿色开户按钮 细分隔线	guide
+circleci	CircleCI	云与数据	产品首页	浅灰深蓝交替 细体标题 薄荷绿胶囊	guide
+claude	Claude	AI	产品官网	浅色 奶油底 衬线标题 珊瑚色按钮	original
+clay	Clay	设计创意	营销页	黏土插画 圆润标题 高饱和彩卡	original
+clickhouse	ClickHouse	云与数据	营销页	深色 黑底 亮黄数字 代码卡片	original
+cohere	Cohere	AI	首页	大字留白 深绿分区 圆角媒体卡	original
+coinbase	Coinbase	金融支付	营销页	浅色 纯白底 蓝色按钮 疏朗排版	original
+composio	Composio	云与数据	营销页	深色 近黑底 电蓝点缀 四格终端	original
+cursor	Cursor	开发工具	营销页	浅色 暖奶油底 紧字距 橙色点缀	original
+databricks	Databricks	云与数据	营销页	深浅分区 红色直角按钮 等宽数字	guide
+deepseek	DeepSeek	AI	首页	浅蓝天空 玻璃输入框 细线网格	guide
+dell-1996	Dell (1996)	复古网站	历史首页演绎	黑色外框 彩色色块 复古贴纸	original
+deloitte	Deloitte	企业服务	企业站演绎	年报式排版 摄影主导 青蓝分隔线	guide
+dji	DJI	媒体科技	产品展厅	满幅产品图 直角分格 蓝色胶囊按钮	original
+docker	Docker	云与数据	营销页	浅色 暖白底 蓝黑交替 顶部大圆角	guide
+dribbble	Dribbble	设计创意	作品画廊	浅色 白底 黑色胶囊按钮 粉色搜索	guide
+elevenlabs	ElevenLabs	AI	营销页	浅色 灰白底 柔彩渐变球 细体标题	original
+expo	Expo	开发工具	营销页	天蓝渐变 纯白底 黑色主按钮	original
+ferrari	Ferrari	汽车	营销页	深色 近黑底 白色大字 赛车红点缀	original
+figma	Figma	设计创意	营销页	黑白框架 巨幅剪纸色块 胶囊按钮	original
+framer	Framer	设计创意	营销页	深色 黑底白字 紧字距 渐变聚光	original
+gamma	Gamma	协作办公	首页	星空渐变 圆润标题 磨砂卡片	guide
+gemini	Gemini	AI	对话页	白色侧栏 居中胶囊输入框	guide
+ghost	Ghost	媒体科技	首页	紧排大标题 深色仪表盘 横跨分区	guide
+gitbook	GitBook	协作办公	营销页	浅色 纸白底 暖灰文字 橙色飘带	guide
+github	GitHub	开发工具	营销页	细线网格 贯穿式竖线	guide
+gitlab	GitLab	开发工具	营销页	深浅分区 淡紫灰面板	guide
+hashicorp	HashiCorp	云与数据	营销页	深色 黑底 炭灰卡片 分产品配色	original
+hp	HP	媒体科技	营销页演绎	浅色 白底 电蓝按钮 几何无衬线	original
+huggingface	Hugging Face	AI	模型列表页	侧栏筛选标签 紧凑单列	guide
+ibm	IBM	媒体科技	营销页	浅色 白底蓝色强调 直角面板	original
+intercom	Intercom	协作办公	营销页	浅色 奶油底 悬浮白卡 橙色点缀	original
+jenkins	Jenkins	开发工具	项目首页	炭灰顶栏 蓝色页脚 红圆吉祥物	guide
+jobright	Jobright	AI	营销页	薄荷绿分区 粗窄标题	original
+kraken	Kraken	金融支付	网站演绎	浅色 白底紫色按钮 紧排粗标题	original
+lamborghini	Lamborghini	汽车	网站演绎	深色 纯黑底 金色点缀 全屏视频	original
+langchain	LangChain	AI	营销页	深色 蓝黑底 冰白字 细体大标题	guide
+linear.app	Linear	协作办公	营销页	深色 近黑底 细边框 截图主导	original
+loom	Loom	协作办公	营销页	浅色 纯白底 钴蓝强调 大圆角	guide
+lovable	Lovable	开发工具	网站演绎	浅色 暖奶油底 近黑字 圆润笔端	original
+mastercard	Mastercard	金融支付	网站演绎	暖灰底 胶囊卡片 圆形裁图	original
+mckinsey	McKinsey	企业服务	品牌官网	超大细体标题 满版摄影 直角控件	guide
+mercury	Mercury	金融支付	首页	深色 深墨紫底 浅紫标题 靛蓝胶囊按钮	original
+meta	Meta	消费零售	电商页	浅色 纯白底 满版产品摄影 双按钮	original
+midjourney	Midjourney	AI	落地页	深色 深靛蓝底 等宽字 字符艺术标志	guide
+minimax	Minimax	AI	营销页	浅色 白底黑按钮 超大标题 多彩渐变卡片	original
+mintlify	Mintlify	协作办公	营销页	云朵插画 天空渐变 绿色强调	original
+miro	Miro	设计创意	首页	黄色字标 白色背景 便签色块	original
+mistral.ai	Mistral AI	AI	首页	山景摄影 落日渐变 横向条纹	original
+mixpanel	Mixpanel	云与数据	营销页	米白背景 细线网格 胶囊按钮	guide
+monday	monday.com	协作办公	营销页演绎	粗体标题 多色状态格	guide
+mongodb	MongoDB	云与数据	产品页	深青色首屏 亮绿胶囊按钮	original
+mydealz	mydealz	消费零售	社区信息流	冷灰底 密集白卡 冷热投票控件	original
+nerdwallet	NerdWallet	金融支付	对比页	绿色渐变 密集对比表 细线分隔	original
+netlify	Netlify	云与数据	营销页	暖白背景 大圆角白卡 青色胶囊按钮	guide
+nike	Nike	消费零售	电商页	摄影主导 大写巨型标题 黑色胶囊按钮	original
+nintendo-2001	Nintendo.com (2001)	复古网站	历史站	拉丝金属面板 琥珀色发光导航 描边字	original
+notion	Notion	协作办公	首页	深蓝首屏 网格线描 插画便签圆点	original
+nuxt	Nuxt	开发工具	产品页	深色 近黑底 薄荷绿强调 细线分区	guide
+nvidia	NVIDIA	媒体科技	营销页	黑白分区 亮绿强调 卡片角标	original
+ollama	Ollama	AI	首页	浅色 白底 居中标题 手绘羊驼	original
+openai	OpenAI	AI	营销页	黑白基底 满幅摄影 渐变网格	guide
+opencode.ai	OpenCode AI	AI	营销页	浅色 暖白底 等宽字体 方括号标记	original
+oracle	Oracle	云与数据	企业官网	暖灰层级 炭黑按钮 红色字标	original
+oura	Oura	媒体科技	产品页	浅色 奶油底 大地色调 摄影主导	original
+palantir	Palantir	企业服务	企业官网	浅灰巨标题 小数编号 近黑按钮	guide
+paypal	PayPal	金融支付	营销页	黑白配色 超粗大标题	guide
+perplexity	Perplexity	AI	搜索首页	浅色 近白底 左侧导航 细分隔线	guide
+pinterest	Pinterest	媒体科技	发现首页	瀑布流图片 红色胶囊按钮	original
+planetscale	PlanetScale	云与数据	产品官网	等宽字体 细线框 字符图示	guide
+playstation	PlayStation	媒体科技	营销页	黑白蓝分区 满幅摄影 主机渲染图	original
+posthog	PostHog	云与数据	产品官网	浅色 奶油底 手绘刺猬 橙黄胶囊按钮	original
+prisma	Prisma	云与数据	产品官网	纸张颗粒 圆角白卡 近黑胶囊按钮	guide
+ramp	Ramp	金融支付	首页	暖灰底 常规字重 荧光黄绿按钮	guide
+raycast	Raycast	开发工具	营销页	深色 近黑底 命令面板示意 白色胶囊按钮	original
+renault	Renault	汽车	营销页	黑白底 黄色点缀 汽车大图	original
+replicate	Replicate	AI	营销页	浅色 奶油底 橙色点缀 手绘感图解	original
+replit	Replit	开发工具	首页	浅色 奶油底 发光输入框 橙色按钮	guide
+resend	Resend	协作办公	营销页	深色 近黑底 米白文字 超大衬线标题	original
+retool	Retool	开发工具	官网	暖炭灰 细线网格 虹彩玻璃	guide
+revolut	Revolut	金融支付	营销页	深色 黑底 超大标题 摄影主导	original
+runwayml	Runway	AI	风格演绎官网	深色 暗色 满幅影像 电影光影	original
+sanity	Sanity	云与数据	风格演绎落地页	深色 近黑背景 结构化分区	original
+sap	SAP	协作办公	产品页	浅色 白底 浅灰顶栏 横向标签	original
+sentry	Sentry	云与数据	风格演绎定价页	浅色 浅底深字 贴纸插画 黑紫按钮	original
+shopify	Shopify	消费零售	风格演绎营销页	深色 近黑背景 满幅摄影 细体大字	original
+sketch	Sketch	设计创意	首页	柔灰背景 衬线标题 渐变光晕	guide
+slack	Slack	协作办公	风格演绎营销页	深茄紫 淡紫渐变 胶囊按钮	original
+snowflake	Snowflake	云与数据	营销页	冷灰横带 黑蓝标题 白色卡片	guide
+spacex	SpaceX	媒体科技	风格演绎官网	深色 纯黑底 满幅影像 大写标题	original
+spotify	Spotify	媒体科技	播放器演绎	深色 炭灰底 专辑封面 亮绿点缀	original
+squareup	Square	金融支付	风格演绎营销页	摄影首屏 蓝色胶囊 衬线标题	guide
+starbucks	Starbucks	消费零售	风格演绎首页	浅色 暖奶油底 深绿按钮	original
+storybook	Storybook	开发工具	首页	午夜蓝底 多色光晕	guide
+stripe	Stripe	金融支付	风格演绎营销页	靛蓝 网格渐变 细体标题	original
+suno	Suno	媒体科技	营销页	深色 近黑底 象牙白按钮 颗粒光晕	guide
+supabase	Supabase	云与数据	风格演绎营销页	黑白配色 翠绿按钮 界面样机	original
+superhuman	Superhuman	开发工具	风格演绎营销页	靛蓝人物照 白底正文 深青横带	original
+svelte	Svelte	开发工具	框架站	衬线标题 橙红链接 右下厚边	guide
+tailwindcss	Tailwind CSS	开发工具	产品页	浅色网格 等轴线稿 深色代码窗	guide
+tesla	Tesla	汽车	展厅演绎	全屏汽车摄影 极简控件	original
+theverge	The Verge	媒体科技	杂志站演绎	深色 近黑底 超粗标题 薄荷绿点缀	original
+threads	Threads	媒体科技	信息流	单列圆角容器 细线分帖 黑白主调	guide
+todoist	Todoist	协作办公	营销页	浅色 米白底 红色立体按钮 斜体证言	guide
+together.ai	Together AI	AI	营销演绎	明暗分段 三色渐变 等宽眉题	original
+uber	Uber	媒体科技	服务演绎	黑白主调 胶囊控件 城市插画	original
+v0	v0	AI	首页	输入框主导 白面板 细描边	guide
+vercel	Vercel	开发工具	营销演绎	首屏网状渐变 几何标题 等宽标签	original
+vite	Vite	开发工具	营销页	深色网格 紫色颗粒纹理	guide
+vodafone	Vodafone	媒体科技	营销演绎	摄影横幅 超粗大写标题 红色按钮	original
+voltagent	VoltAgent	AI	营销演绎	深色 近黑底 亮绿点缀 编辑器样图	original
+warp	Warp	开发工具	营销演绎	深色 暖炭灰底 衬线斜体 终端样图	original
+webflow	Webflow	设计创意	营销演绎	浅色 白底黑字 分类配色 紧字距	original
+wired	WIRED	媒体科技	杂志演绎	窄长衬线标题 无衬线元数据	original
+wise	Wise	金融支付	营销演绎	浅绿底 圆角白卡 超粗标题	original
+x.ai	xAI	AI	官网演绎	深色 近黑底 白边胶囊 暮色渐变	original
+ysl	Saint Laurent	消费零售	商城	摄影主导 小号大写字 直角黑按钮	guide
+zapier	Zapier	协作办公	营销演绎	浅色 奶油底 深咖文字 橙色按钮	original

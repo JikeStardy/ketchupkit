@@ -35,6 +35,27 @@ $zerg --keep 1h 查清重复提交的根因，修复后验证。
 
 `-n 2` 指定两名子代理。`最多 2 路` 设置并发上限。指定模型用 `-m 模型ID@推理强度`，以当前宿主支持的配置为准。详见[共用派工规则](skills/swarm/references/coordination.md)。
 
+## 独立设计 Skill
+
+[`$design`](skills/design/SKILL.md) 用于 UI 设计系统选型、DESIGN.md 维护和界面验收。保留已有组件与 token，按问题选择资料。
+
+- **设计规范**覆盖 [Apple HIG、Material 3、Fluent 2、IBM Carbon、Atlassian 和 Ant Design](skills/design/references/design-systems.md)。能联网时主动查相关的最新官方文档。离线时可读随包的 18 篇布局、主题与交互笔记，以及反馈、动效、图表 3 篇专题。
+- **视觉案例**按需查 [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) 当前仓库，一次读一案一节。离线时可用[随包的 134 个案例](skills/design/references/awesome.md)，包括 84 份完整原文和 50 份原创设计练习。
+
+两类资料均无需指定联网参数。明确要求离线时跳过网络请求，无法核实最新资料时会说明。
+
+```text
+$design 为当前项目建立 DESIGN.md，只写规范，不改页面。
+$design 核对 Material 3 当前的列表与详情布局，说明从宽窗缩到窄窗时保留什么。
+$design 离线参考 Fluent 2，为邮件工作台设计分栏与间距。
+$design 只审查现有工作台的响应式和对比度，不修改代码。
+$design 保留 Carbon 数据表，借鉴 Linear 展示截图的方式解释告警修复步骤。
+$design 看看 Awesome DESIGN.md 最近更新了哪些案例。
+$design 离线参考 Linear 的布局，只分析如何让产品截图和说明文字对齐。
+```
+
+Design 单独安装。离线环境可将整个 `skills/design/` 复制到目标项目的 `.agents/skills/design/`，保留其中的压缩包。见[独立安装与使用](docs/design.md#单独安装)。
+
 ## 安装
 
 [完整安装教程](docs/installation.md)涵盖私有仓库访问、安装位置、更新、验证和同名冲突。请选择一种方式管理同一组技能。
@@ -130,6 +151,11 @@ skills/
   zerg/
     SKILL.md               主动探索与持续补位入口
     agents/                Codex 展示信息
+  design/
+    SKILL.md               设计选型、规范与验收入口
+    references/            体系专题、案例指南和验收方法
+    assets/                离线案例包、原创练习、索引和许可
+    scripts/               案例检索与对比度检查
 tests/                     安装器集成测试
 .github/workflows/         GitHub 自动检查
 package.json               版本、测试命令与本地打包清单
@@ -147,6 +173,12 @@ npm pack --dry-run
 ```
 
 当前采用 Git 分发。`package.json` 设置了 `private: true`，尚未发布 npm 包。
+
+## 贡献与致谢
+
+感谢 [VoltAgent](https://github.com/VoltAgent) 和 [Awesome DESIGN.md 的贡献者](https://github.com/VoltAgent/awesome-design-md/graphs/contributors) 整理公开网站的设计分析。Design 随包保留了 [MIT 版本的 84 份原文](https://github.com/VoltAgent/awesome-design-md/tree/2f5d1079d7401716c2fc6f49a7fa4e0974c28e61/design-md)及其[版权与许可声明](skills/design/assets/VoltAgent-LICENSE.txt)。另 50 份文件注明了 [getdesign.md 的另行许可](https://getdesign.md/license)，本项目为这些条目编写了独立练习，未打包其原文。
+
+感谢 [Google Labs DESIGN.md](https://github.com/google-labs-code/design.md) 提供结构化设计文档格式。布局、主题和交互专题参考了 [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/)、[Material Design 3](https://m3.material.io/)、[Fluent 2](https://fluent2.microsoft.design/)、[IBM Carbon](https://carbondesignsystem.com/)、[Atlassian Design System](https://atlassian.design/) 和 [Ant Design](https://ant.design/) 的公开规范。品牌、字体和图像的权利归各自权利人所有。
 
 ## 许可证
 
